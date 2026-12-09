@@ -1,27 +1,29 @@
 const UPG = [
-  { id: 'whet',    name: '숫돌',       cost: 20, max: 3, desc: '공격력 +5' },
-  { id: 'vital',   name: '든든한 갑옷', cost: 20, max: 3, desc: '최대 체력 +50' },
-  { id: 'shield',  name: '방패',       cost: 30, max: 1, desc: '강타 피해 절반' },
-  { id: 'leech',   name: '흡혈 문양',   cost: 30, max: 2, desc: '공격할 때마다 체력 +5' },
-  { id: 'rage',    name: '궁지의 힘',   cost: 40, max: 1, desc: '내 체력이 절반 이하인 동안 공격력 2배' },
-  { id: 'counter', name: '되받아치기', cost: 20, max: 1, need: 'shield', desc: '강타를 막을 때마다 그 적에게 50 피해' },
-  { id: 'glove',   name: '가벼운 장갑', cost: 60, max: 1, desc: '1초에 2번 공격' },
-  { id: 'sweep',   name: '휩쓸기',     cost: 50, max: 1, desc: '공격이 모든 적에게 맞는다' }
+  { id: 'whet',    name: '숫돌',       cost: [20, 30, 40], max: 3, desc: '공격력 +5' },
+  { id: 'vital',   name: '든든한 갑옷', cost: [20, 30, 40], max: 3, desc: '최대 체력 +50' },
+  { id: 'shield',  name: '방패',       cost: [30], max: 1, desc: '강타 피해 절반' },
+  { id: 'leech',   name: '흡혈 문양',   cost: [30, 50], max: 2, desc: '공격할 때마다 체력 +5' },
+  { id: 'rage',    name: '궁지의 힘',   cost: [40], max: 1, desc: '내 체력이 절반 이하인 동안 공격력 2배' },
+  { id: 'counter', name: '되받아치기', cost: [20], max: 1, need: 'shield', desc: '강타를 막을 때마다 그 적에게 50 피해' },
+  { id: 'glove',   name: '가벼운 장갑', cost: [60], max: 1, desc: '공격 속도 1회/s → 2회/s' },
+  { id: 'sweep',   name: '휩쓸기',     cost: [50], max: 1, desc: '공격이 모든 적에게 맞는다' }
 ];
+// 같은 강화는 살수록 비싸진다. cost[k]가 k+1번째 가격.
+const spentOf = b => UPG.reduce((s, u) => s + u.cost.slice(0, b[u.id] || 0).reduce((x, y) => x + y, 0), 0);
 const ogre = (name, hp, slam, size) => [{ name, hp, hit: 10, slam, img: 'sprite-ogre.png', size }];
 const STAGES = [
-  { id: '1-2', name: '어린 오우거', budget: 60, limit: 300, foes: ogre('어린 오우거', 350, 0, 170),
-    items: ['whet', 'vital'], fresh: ['whet', 'vital'], keep: 20,
+  { id: '1-2', name: '어린 오우거', budget: 90, limit: 300, foes: ogre('어린 오우거', 350, 0, 170),
+    items: ['whet', 'vital'], fresh: ['whet', 'vital'], keep: 40,
     third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 }, answer: { whet: 2 } },
-  { id: '1-5', name: '철갑 오우거', budget: 100, limit: 300, foes: ogre('철갑 오우거', 450, 50, 195),
-    items: ['whet', 'vital', 'shield', 'leech', 'rage'], fresh: ['shield', 'leech', 'rage'], keep: 10,
-    third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 }, answer: { whet: 3, leech: 1 } },
-  { id: '1-9', name: '오우거 대장', budget: 140, limit: 300, foes: ogre('오우거 대장', 900, 60, 215),
-    items: ['whet', 'vital', 'shield', 'leech', 'rage', 'counter', 'glove'], fresh: ['counter', 'glove'], keep: 10,
+  { id: '1-5', name: '철갑 오우거', budget: 120, limit: 300, foes: ogre('철갑 오우거', 450, 50, 195),
+    items: ['whet', 'vital', 'shield', 'leech', 'rage'], fresh: ['shield', 'leech', 'rage'], keep: 20,
+    third: { label: '25초 안에 끝내기', ok: r => r.endTick <= 250 }, answer: { whet: 2, vital: 1, leech: 1 } },
+  { id: '1-9', name: '오우거 대장', budget: 160, limit: 300, foes: ogre('오우거 대장', 900, 60, 215),
+    items: ['whet', 'vital', 'shield', 'leech', 'rage', 'counter', 'glove'], fresh: ['counter', 'glove'], keep: 30,
     third: { label: '체력 70 이상 남기기', ok: r => r.heroHp >= 70 }, answer: { whet: 1, vital: 1, leech: 1, glove: 1 } },
-  { id: '2-1', name: '고블린 넷', budget: 100, limit: 300,
+  { id: '2-1', name: '고블린 넷', budget: 110, limit: 300,
     foes: [1, 2, 3, 4].map(k => ({ name: '고블린 ' + k, hp: 150, hit: 5, slam: 0, img: 'sprite-goblin.png', size: 112 })),
-    items: ['whet', 'vital', 'shield', 'leech', 'rage', 'counter', 'glove', 'sweep'], fresh: ['sweep'], keep: 30,
+    items: ['whet', 'vital', 'shield', 'leech', 'rage', 'counter', 'glove', 'sweep'], fresh: ['sweep'], keep: 40,
     third: { label: '10초 안에 끝내기', ok: r => r.endTick <= 100 }, answer: { whet: 1, sweep: 1 } }
 ];
 
@@ -77,10 +79,11 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const MARK = { rage: '#6fbf7c', calm: '#bdb1a1', counter: '#e3b54a', slam: '#e0694f', kill: '#efe6d8', win: '#e3b54a', lose: '#efe6d8' };
 const HERO = { left: 90, size: 150 };
 const FLOOR = 26;
-let stage = STAGES[0], lv = {}, sim, pops, t = 0, playing = false, speed = 1, last = 0;
+// seen: 재생해서 실제로 본 가장 늦은 시각. 그래프·결과·되감기는 여기까지만 허용한다.
+let stage = STAGES[0], lv = {}, sim, pops, t = 0, seen = 0, playing = false, speed = 1, last = 0;
 
 const n = id => lv[id] || 0;
-const spent = () => UPG.reduce((s, u) => s + u.cost * n(u.id), 0);
+const spent = () => spentOf(lv);
 const stars = () => sim.result === 'win' ? 1 + (stage.budget - spent() >= stage.keep) + stage.third.ok(sim) : 0;
 const foeTotal = () => sum(stage.foes.map(f => f.hp));
 const slamOf = () => Math.max(...stage.foes.map(f => f.slam));
@@ -101,13 +104,13 @@ function drawBuild() {
   $('foeName').textContent = stage.name;
   $('shop').innerHTML = UPG.filter(u => stage.items.includes(u.id)).map(u => {
     const k = n(u.id);
-    const why = k >= u.max ? '최대' : u.need && !lv[u.need] ? '방패 필요' : u.cost > left ? '돈 부족' : '';
+    const why = k >= u.max ? '최대' : u.need && !lv[u.need] ? '방패 필요' : u.cost[k] > left ? '돈 부족' : '';
     return '<div class="item' + (k ? ' own' : '') + '">' +
       '<div><div class="nm">' + u.name + (stage.fresh.includes(u.id) ? '<em>새로 나옴</em>' : '') + '</div>' +
-      '<div class="ds">' + u.desc + ' · ' + u.cost + 'G' + (why ? ' · ' + why : '') + '</div></div>' +
+      '<div class="ds">' + u.desc + ' · ' + u.cost.map((c, j) => j === k ? '<b>' + c + 'G</b>' : c + 'G').join(' › ') + (why ? ' · ' + why : '') + '</div></div>' +
       '<div class="lv">' + k + '<small>최대 ' + u.max + '</small></div>' +
       '<button type="button" data-id="' + u.id + '" data-d="-1" aria-label="' + u.name + ' 하나 환불"' + (k ? '' : ' disabled') + '>−</button>' +
-      '<button type="button" data-id="' + u.id + '" data-d="1" aria-label="' + u.name + ' 구매 ' + u.cost + 'G"' + (why ? ' disabled' : '') + '>+</button></div>';
+      '<button type="button" data-id="' + u.id + '" data-d="1" aria-label="' + u.name + ' 구매 ' + (u.cost[k] || 0) + 'G"' + (why ? ' disabled' : '') + '>+</button></div>';
   }).join('');
   $('actors').innerHTML =
     '<div class="actor" id="aHero" style="left:' + HERO.left + 'px;bottom:' + FLOOR + 'px;width:' + HERO.size + 'px;height:' + HERO.size + 'px"><img src="sprite-hero.png" alt=""></div>' +
@@ -119,20 +122,24 @@ function drawBuild() {
     const p = pops.find(x => x.t === h.t && x.to === h.to);
     if (p) p.d += h.d; else pops.push({ t: h.t, to: h.to, d: h.d });
   });
-  const total = foeTotal();
-  const pts = v => sim.frames.map((f, i) => (i / stage.limit * 1000).toFixed(1) + ',' + (116 - v(f) * 112).toFixed(1)).join(' ');
-  $('lineMe').setAttribute('points', pts(f => f.hero / sim.heroMax));
-  $('lineIt').setAttribute('points', pts(f => sum(f.foes) / total));
   let s = '';
   if (slamOf()) for (let k = 60; k <= stage.limit; k += 60) {
     const x = k / stage.limit * 1000;
     s += '<line x1="' + x + '" x2="' + x + '" y1="0" y2="120" stroke="#8a7a6a" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>';
   }
   $('slams').innerHTML = s;
-  $('marks').innerHTML = sim.events.map(e =>
-    '<rect x="' + (e.t / stage.limit * 1000 - 3) + '" y="2" width="6" height="8" fill="' + MARK[e.kind] + '"/>').join('');
-  $('verdict').innerHTML = '이 조합의 결과<br>' + verdictText();
   document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', STAGES[b.dataset.stage] === stage));
+}
+
+function drawSeen() {
+  const upto = Math.floor(seen), total = foeTotal();
+  const pts = v => sim.frames.slice(0, upto + 1).map((f, i) => (i / stage.limit * 1000).toFixed(1) + ',' + (116 - v(f) * 112).toFixed(1)).join(' ');
+  $('lineMe').setAttribute('points', pts(f => f.hero / sim.heroMax));
+  $('lineIt').setAttribute('points', pts(f => sum(f.foes) / total));
+  $('marks').innerHTML = sim.events.filter(e => e.t <= upto).map(e =>
+    '<rect x="' + (e.t / stage.limit * 1000 - 3) + '" y="2" width="6" height="8" fill="' + MARK[e.kind] + '"/>').join('');
+  $('fog').style.left = (seen >= sim.endTick ? 100 : seen / stage.limit * 100) + '%';
+  $('verdict').innerHTML = seen >= sim.endTick ? '이 조합의 결과<br>' + verdictText() : '결과는 아직 모른다<br><b>재생해서 확인하세요</b>';
 }
 
 // 모든 동작은 시각 tt의 함수다. 그래서 되감아도 같은 자세가 나온다.
@@ -171,6 +178,8 @@ function drawActors(tt, f, done) {
 }
 
 function drawTime() {
+  seen = Math.max(seen, t);
+  drawSeen();
   const i = Math.min(Math.floor(t), sim.frames.length - 1);
   const f = sim.frames[i];
   const done = i >= sim.endTick;
@@ -183,14 +192,14 @@ function drawTime() {
   const cell = (label, value, changed) => '<div><small>' + label + '</small><b' + (changed ? ' class="up"' : '') + '>' + value + '</b></div>';
   $('stMe').innerHTML = cell('최대 체력', sim.heroMax, n('vital')) +
     cell('공격력', (10 + 5 * n('whet')) * (f.rage ? 2 : 1) + (f.rage ? ' (2배 중)' : '') + (n('sweep') ? ' · 전체' : ''), n('whet') || f.rage || n('sweep')) +
-    cell('공격 횟수', n('glove') ? '1초에 2번' : '1초에 1번', n('glove')) +
-    cell('회복', n('leech') ? '공격마다 +' + 5 * n('leech') : '없음', n('leech'));
+    cell('공격 속도', (n('glove') ? 2 : 1) + '회/s', n('glove')) +
+    cell('회복', n('leech') ? '+' + 5 * n('leech') + '/회' : '없음', n('leech'));
   const hit = stage.foes[0].hit;
   $('stIt').innerHTML =
-    (stage.foes.length > 1 ? cell('남은 적', alive + ' / ' + stage.foes.length, alive < stage.foes.length) + cell('2초마다 공격', hit + ' × ' + alive + ' = ' + hit * alive, alive < stage.foes.length)
-      : cell('최대 체력', foeTotal()) + cell('2초마다 공격', hit)) +
-    cell('6초마다 강타', slam ? (n('shield') ? slam / 2 + ' (막음)' : slam) : '없음', slam && n('shield')) +
-    cell('다음 강타', slam && !done ? ((60 - i % 60) / 10).toFixed(1) + '초 뒤' : '없음');
+    (stage.foes.length > 1 ? cell('남은 적', alive + ' / ' + stage.foes.length, alive < stage.foes.length) + cell('공격력', hit + ' × ' + alive + ' = ' + hit * alive, alive < stage.foes.length)
+      : cell('최대 체력', foeTotal()) + cell('공격력', hit)) +
+    cell('공격 속도', '0.5회/s') +
+    cell('강타 · 6초마다', slam ? (n('shield') ? slam / 2 + ' (막음)' : slam) : '없음', slam && n('shield'));
   $('clock').textContent = sec(i);
   $('head').style.left = (t / stage.limit * 100) + '%';
   $('scrub').value = i;
@@ -210,7 +219,7 @@ function drawTime() {
 }
 
 function setBuild(next) {
-  lv = next; sim = simulate(stage, lv); t = 0; playing = false;
+  lv = next; sim = simulate(stage, lv); t = 0; seen = 0; playing = false;
   drawBuild(); drawTime();
 }
 
@@ -244,8 +253,7 @@ $('play').addEventListener('click', () => {
   if (playing) { if (t >= sim.endTick) t = 0; last = null; requestAnimationFrame(step); }
   drawTime();
 });
-$('toEnd').addEventListener('click', () => { playing = false; t = sim.endTick; drawTime(); });
-$('scrub').addEventListener('input', e => { playing = false; t = Math.min(Number(e.target.value), sim.endTick); drawTime(); });
+$('scrub').addEventListener('input', e => { playing = false; t = Math.min(Number(e.target.value), seen); drawTime(); });
 
 const fit = $('fit'), frame = $('frame');
 function scale() {
