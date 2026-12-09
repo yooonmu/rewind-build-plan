@@ -66,7 +66,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ember); out
 .body { display: grid; grid-template-columns: 848px 432px; min-height: 0; }
 .left { display: grid; grid-template-rows: 400px 1fr; }
 .view { position: relative; overflow: hidden; }
-.view img { width: 848px; height: 400px; object-fit: cover; object-position: center 45%; display: block; }
+.view img { width: 848px; height: 400px; object-fit: cover; object-position: center bottom; display: block; image-rendering: pixelated; }
+.st { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 6px; text-align: left; background: #000; border: 1px solid #000; }
+.st div { background: #1b1714e6; padding: 4px 8px; }
+.st small { display: block; font-size: 12px; color: var(--dust); }
+.st b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.st b.up { color: var(--gold); }
 .hp { position: absolute; top: 14px; width: 320px; }
 .hp.me { left: 18px; }
 .hp.it { right: 18px; text-align: right; }
@@ -77,7 +82,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ember); out
 .hp.me .fill { background: var(--hero); }
 .hp.it .fill { background: var(--foe); margin-left: auto; }
 .warn {
-  position: absolute; right: 150px; top: 70px; padding: 4px 10px; background: #000c; color: #ffd9b0;
+  position: absolute; right: 356px; top: 14px; padding: 4px 10px; background: #000c; color: #ffd9b0;
   border: 1px solid var(--foe); font-weight: 700; font-size: 14px; visibility: hidden;
 }
 .warn.on { visibility: visible; }
@@ -103,8 +108,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ember); out
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--dust); margin-top: 6px; }
 .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
 .right { background: var(--pit); border-left: 1px solid #000; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.foe-card { padding: 10px 12px; background: var(--pit2); font-size: 14px; color: var(--dust); }
-.foe-card b { color: var(--bone); font-size: 15px; }
 .shop { display: grid; gap: 6px; }
 .item {
   display: grid; grid-template-columns: 1fr 44px 40px 40px; column-gap: 8px; align-items: center;
@@ -130,10 +133,10 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
 <body>
 <main>
 <div class="text">
-  <p class="meta">상세 기획서 v0.2 · 초안 · 제목과 세계관은 임시</p>
+  <p class="meta">상세 기획서 v0.3 · 초안 · 제목과 세계관은 임시</p>
   <h1>리와인드 빌드(가제)</h1>
   <p class="lead">정해진 돈으로 강화를 사고, 자동 전투를 앞뒤로 돌려 보며, 이기는 조합을 찾아내는 퍼즐 게임.</p>
-  <p class="meta">v0.2에서 바뀐 것: 모든 수치를 암산하기 쉽게 정리, 여러 번 살 수 있는 강화 추가, 스테이지가 오르며 품목이 쌓이는 방식, 정답 비율로 난이도를 조절하는 방식. 5·8·9장과 시안에 반영했다.</p>
+  <p class="meta">v0.2에서 바뀐 것: 모든 수치를 암산하기 쉽게 정리, 여러 번 살 수 있는 강화 추가, 스테이지가 오르며 품목이 쌓이는 방식, 정답 비율로 난이도를 조절하는 방식. 5·8·9장과 시안에 반영했다.<br>v0.3에서 바뀐 것: 그림체를 도트 그래픽으로 확정, 전투 화면에 양쪽 스탯을 항상 표시. 3장과 시안에 반영했다.</p>
 
   <h2>1. 무엇이 재미인가</h2>
   <p>강화하는 게임에서 가장 즐거운 순간은 "이 조합이 제일 효율 좋네"를 스스로 알아챘을 때다. 이 게임은 그 순간만 남기고 나머지(반복 사냥, 재화 모으기, 손 조작)를 걷어 낸다.</p>
@@ -175,9 +178,9 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
       <div class="body">
         <div class="left">
           <div class="view">
-            <img src="battle-scene.png" alt="횃불이 켜진 투기장에서 방패를 든 검투사와 철퇴를 치켜든 오우거가 마주 선 전투 장면 시안">
-            <div class="hp me"><span class="who">검투사</span><span class="num" id="hpMeN"></span><div class="track"><div class="fill" id="hpMe"></div></div></div>
-            <div class="hp it"><span class="num" id="hpItN"></span><span class="who" id="foeName"></span><div class="track"><div class="fill" id="hpIt"></div></div></div>
+            <img src="battle-scene-pixel.png" alt="횃불이 켜진 돌벽 투기장에서 방패를 든 검투사와 철퇴를 든 오우거가 마주 선 도트 그래픽 전투 장면 시안">
+            <div class="hp me"><span class="who">검투사</span><span class="num" id="hpMeN"></span><div class="track"><div class="fill" id="hpMe"></div></div><div class="st" id="stMe"></div></div>
+            <div class="hp it"><span class="num" id="hpItN"></span><span class="who" id="foeName"></span><div class="track"><div class="fill" id="hpIt"></div></div><div class="st" id="stIt"></div></div>
             <div class="warn" id="warn">강타 예고</div>
             <div class="end" id="end"></div>
           </div>
@@ -210,17 +213,24 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
           </div>
         </div>
         <div class="right">
-          <div class="foe-card" id="foeCard"></div>
           <div class="shop" id="shop"></div>
           <div class="verdict" id="verdict"></div>
         </div>
       </div>
     </div>
   </div>
-  <figcaption>배경 그림은 분위기 확인용으로 GPT Image 2로 생성한 정지 그림이며 실제 게임 리소스가 아니다. 세 스테이지 모두 같은 그림을 쓴다. 캐릭터는 움직이지 않고 체력 막대·그래프·결과만 시각에 따라 바뀐다. 좁은 화면에서는 1280×720 화면 전체가 축소되어 보인다.</figcaption>
+  <figcaption>도트 그림은 분위기 확인용으로 GPT Image 2로 생성한 정지 그림이며 실제 게임 리소스가 아니다. 세 스테이지 모두 같은 그림을 쓴다. 캐릭터는 움직이지 않고 체력 막대·그래프·결과만 시각에 따라 바뀐다. 좁은 화면에서는 1280×720 화면 전체가 축소되어 보인다.</figcaption>
 </figure>
 
 <div class="text">
+  <h3>그림체와 스탯 표시</h3>
+  <ul>
+    <li><strong>도트 그래픽</strong>: 옆에서 본 16비트풍 도트. 캐릭터 윤곽이 또렷해 작은 화면에서도 누가 무엇을 하는지 읽히고, 1인 제작으로도 동작 수를 늘리기 쉽다.</li>
+    <li><strong>스탯은 항상 화면에</strong>: 체력 막대 바로 아래에 양쪽 스탯을 네 칸씩 고정해 둔다. 암산에 필요한 숫자를 메뉴를 열지 않고 볼 수 있어야 한다.</li>
+    <li><strong>바뀐 값은 금색</strong>: 강화로 달라진 스탯은 색이 바뀐다. 방패를 사면 적의 강타 수치가 절반으로 바뀌어 보인다.</li>
+    <li><strong>시각에 따라 바뀌는 값</strong>: 궁지의 힘이 켜진 구간에서는 공격력이 2배로 표시되고, 적 쪽에는 다음 강타까지 남은 시간이 나온다.</li>
+  </ul>
+
   <h3>세 스테이지에서 일어나는 일</h3>
   <ul>
     <li><strong>1-2 어린 오우거</strong>: 품목은 숫돌과 든든한 갑옷뿐이다. 적 체력 350을 20초 안에 깎으려면 공격력 20이 필요하니 숫돌 2번. 조합의 절반이 통과해서 "사면 강해진다"만 배우면 된다.</li>
@@ -376,7 +386,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
   <h2>12. 승준이 정할 것</h2>
   <ul>
     <li><strong>결과를 언제 보여 줄지</strong>: 시안처럼 사는 즉시 그래프 전체를 보여 줄지, 재생한 곳까지만 보여 줄지. 전자는 실험이 빠르고, 후자는 긴장감이 있다.</li>
-    <li><strong>세계관과 그림체</strong>: 시안은 투기장 검투사로 임시 설정했다. 다른 소재도 규칙에는 영향이 없다.</li>
+    <li><strong>세계관</strong>: 그림체는 도트로 정했다. 소재는 투기장 검투사로 임시 설정했고, 다른 소재로 바꿔도 규칙에는 영향이 없다.</li>
     <li><strong>플랫폼</strong>: PC(Steam) 먼저인지, 모바일 세로 화면까지 볼지. 화면 구성이 달라진다.</li>
     <li><strong>캐릭터 수</strong>: 주인공 한 명으로 끝까지 갈지, 챕터마다 성격이 다른 캐릭터를 줄지.</li>
     <li><strong>풀이 공유</strong>: 최소 비용 순위표나 풀이 공유 기능을 넣을지.</li>
@@ -397,16 +407,13 @@ const UPG = [
 const STAGES = [
   { id: '1-2', name: '어린 오우거', budget: 60, foeHp: 350, hit: 10, slam: 0, limit: 300,
     items: ['whet', 'vital'], fresh: ['whet', 'vital'], keep: 20,
-    third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 },
-    card: '2초마다 10 피해. 강타는 아직 못 쓴다.', answer: { whet: 2 } },
+    third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 }, answer: { whet: 2 } },
   { id: '1-5', name: '철갑 오우거', budget: 100, foeHp: 450, hit: 10, slam: 50, limit: 300,
     items: ['whet', 'vital', 'shield', 'leech', 'rage'], fresh: ['shield', 'leech', 'rage'], keep: 10,
-    third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 },
-    card: '2초마다 10 피해. <b>6초째마다 그 대신 강타 50</b>.', answer: { whet: 3, leech: 1 } },
+    third: { label: '20초 안에 끝내기', ok: r => r.endTick <= 200 }, answer: { whet: 3, leech: 1 } },
   { id: '1-9', name: '오우거 대장', budget: 140, foeHp: 900, hit: 10, slam: 60, limit: 300,
     items: ['whet', 'vital', 'shield', 'leech', 'rage', 'counter', 'glove'], fresh: ['counter', 'glove'], keep: 10,
-    third: { label: '체력 70 이상 남기기', ok: r => r.heroHp >= 70 },
-    card: '2초마다 10 피해. <b>6초째마다 그 대신 강타 60</b>.', answer: { whet: 1, vital: 1, leech: 1, glove: 1 } }
+    third: { label: '체력 70 이상 남기기', ok: r => r.heroHp >= 70 }, answer: { whet: 1, vital: 1, leech: 1, glove: 1 } }
 ];
 
 // 시간 단위는 틱(0.1초). 난수 없음: 같은 구성은 항상 같은 결과.
@@ -417,7 +424,7 @@ function simulate(stage, lv) {
   const base = 10 + 5 * n('whet');
   const every = n('glove') ? 5 : 10;
   let hero = max, foe = stage.foeHp, raged = false;
-  const frames = [{ hero, foe }];
+  const frames = [{ hero, foe, rage: false }];
   const events = [];
   let result = 'timeout', endTick = stage.limit;
   for (let t = 1; t <= stage.limit; t++) {
@@ -435,7 +442,7 @@ function simulate(stage, lv) {
     } else if (foe > 0 && t % 20 === 0) {
       hero = Math.max(0, hero - stage.hit);
     }
-    frames.push({ hero, foe });
+    frames.push({ hero, foe, rage: raged });
     if (foe <= 0) { result = 'win'; endTick = t; events.push({ t, kind: 'win', text: '적 쓰러짐' }); break; }
     if (hero <= 0) { result = 'lose'; endTick = t; events.push({ t, kind: 'lose', text: '쓰러짐' }); break; }
   }
@@ -463,7 +470,6 @@ function drawBuild() {
   $('money').textContent = left;
   $('budget').textContent = '/ ' + stage.budget + 'G';
   $('foeName').textContent = stage.name;
-  $('foeCard').innerHTML = '<b>' + stage.name + '</b> · 체력 ' + stage.foeHp + '<br>' + stage.card;
   $('shop').innerHTML = UPG.filter(u => stage.items.includes(u.id)).map(u => {
     const k = lv[u.id] || 0;
     const why = k >= u.max ? '최대' : u.need && !lv[u.need] ? '방패 필요' : u.cost > left ? '돈 부족' : '';
@@ -496,6 +502,15 @@ function drawTime() {
   $('hpIt').style.width = (f.foe / stage.foeHp * 100) + '%';
   $('hpMeN').textContent = f.hero + ' / ' + sim.heroMax;
   $('hpItN').textContent = f.foe + ' / ' + stage.foeHp;
+  const n = id => lv[id] || 0;
+  const cell = (label, value, changed) => '<div><small>' + label + '</small><b' + (changed ? ' class="up"' : '') + '>' + value + '</b></div>';
+  $('stMe').innerHTML = cell('최대 체력', sim.heroMax, n('vital')) +
+    cell('공격력', (10 + 5 * n('whet')) * (f.rage ? 2 : 1) + (f.rage ? ' (2배 중)' : ''), n('whet') || f.rage) +
+    cell('공격 횟수', n('glove') ? '1초에 2번' : '1초에 1번', n('glove')) +
+    cell('회복', n('leech') ? '공격마다 +' + 5 * n('leech') : '없음', n('leech'));
+  $('stIt').innerHTML = cell('최대 체력', stage.foeHp) + cell('일반 공격', '2초마다 ' + stage.hit) +
+    cell('강타', stage.slam ? '6초마다 ' + (n('shield') ? stage.slam / 2 + ' (막음)' : stage.slam) : '없음', stage.slam && n('shield')) +
+    cell('다음 강타', stage.slam && i < sim.endTick ? ((60 - i % 60) / 10).toFixed(1) + '초 뒤' : '없음');
   $('clock').textContent = sec(i);
   $('head').style.left = (t / stage.limit * 100) + '%';
   $('scrub').value = i;
