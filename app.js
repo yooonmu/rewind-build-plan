@@ -216,7 +216,8 @@ function setBuild(next) {
 
 function step(ts) {
   if (!playing) return;
-  t = Math.min(sim.endTick, t + (ts - last) / 100 * speed);
+  // 첫 프레임의 ts는 버튼을 누른 순간보다 이를 수 있어, 그 프레임은 시간을 흘리지 않는다
+  if (last !== null) t = Math.min(sim.endTick, t + (ts - last) / 100 * speed);
   last = ts;
   if (t >= sim.endTick) playing = false;
   drawTime();
@@ -240,7 +241,7 @@ document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click
 }));
 $('play').addEventListener('click', () => {
   playing = !playing;
-  if (playing) { if (t >= sim.endTick) t = 0; last = performance.now(); requestAnimationFrame(step); }
+  if (playing) { if (t >= sim.endTick) t = 0; last = null; requestAnimationFrame(step); }
   drawTime();
 });
 $('toEnd').addEventListener('click', () => { playing = false; t = sim.endTick; drawTime(); });
