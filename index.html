@@ -43,98 +43,12 @@ th { font-weight: 700; color: var(--sub); font-size: 14px; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 strong { font-weight: 700; }
 
-.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.presets button {
-  min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
-  font: inherit; font-size: 15px; border-radius: 6px; cursor: pointer;
+.cta {
+  display: inline-block; min-height: 44px; padding: 9px 20px; background: var(--ink); color: var(--paper);
+  border-radius: 6px; font-weight: 700; text-decoration: none;
 }
-.presets button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.presets .gap { flex-basis: 12px; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
-
-/* clip: hidden이면 포커스 이동 때 안쪽이 스크롤되어 화면이 잘린다 */
-.fit { width: 100%; overflow: clip; border-radius: 8px; }
-.frame {
-  width: 1280px; height: 720px; transform-origin: 0 0; background: var(--pit); color: var(--bone);
-  display: grid; grid-template-rows: 52px 1fr; font-size: 15px; line-height: 1.4;
-}
-.bar { display: flex; align-items: center; gap: 24px; padding: 0 20px; background: var(--pit2); }
-.bar .stage { font-weight: 700; font-size: 17px; }
-.bar .goals { color: var(--dust); font-size: 14px; }
-.bar .money { margin-left: auto; font-size: 20px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
-.bar .money small { font-size: 14px; color: var(--dust); font-weight: 400; }
-.body { display: grid; grid-template-columns: 848px 432px; min-height: 0; }
-.left { display: grid; grid-template-rows: 400px 1fr; }
-.view { position: relative; overflow: hidden; }
-.view .bg { width: 848px; height: 400px; object-fit: cover; object-position: center bottom; display: block; image-rendering: pixelated; }
-.actor { position: absolute; }
-.actor img { width: 100%; height: 100%; display: block; image-rendering: pixelated; transform-origin: 50% 95%; }
-.actor .mini { position: absolute; left: 20%; right: 20%; top: -4px; height: 7px; background: #0b0908; border: 1px solid #000; }
-.actor .mini i { display: block; height: 100%; background: var(--foe); }
-#pops span { position: absolute; transform: translateX(-50%); font-weight: 700; font-size: 20px; text-shadow: 0 0 3px #000, 0 1px 0 #000; z-index: 20; }
-#pops .me { color: #ff9c86; }
-#pops .it { color: #fff3d6; }
-.hp { position: absolute; top: 14px; width: 320px; z-index: 30; }
-.hp.me { left: 18px; }
-.hp.it { right: 18px; text-align: right; }
-.hp .who { font-weight: 700; font-size: 15px; text-shadow: 0 1px 2px #000; }
-.hp .num { font-variant-numeric: tabular-nums; margin: 0 6px; text-shadow: 0 1px 2px #000; }
-.hp .track { height: 12px; background: #0b0908; border: 1px solid #000; margin-top: 4px; }
-.hp .fill { height: 100%; width: 100%; }
-.hp.me .fill { background: var(--hero); }
-.hp.it .fill { background: var(--foe); margin-left: auto; }
-.st { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 6px; text-align: left; background: #000; border: 1px solid #000; }
-.st div { background: #1b1714e6; padding: 4px 8px; }
-.st small { display: block; font-size: 12px; color: var(--dust); }
-.st b { font-size: 18px; font-variant-numeric: tabular-nums; }
-.st b.up { color: var(--gold); }
-.warn {
-  position: absolute; right: 356px; top: 14px; padding: 4px 10px; background: #000c; color: #ffd9b0;
-  border: 1px solid var(--foe); font-weight: 700; font-size: 14px; visibility: hidden; z-index: 30;
-}
-.warn.on { visibility: visible; }
-.end {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: #000000d0;
-  font-size: 18px; font-weight: 700; visibility: hidden; z-index: 30;
-}
-.end.on { visibility: visible; }
-.end .stars { color: var(--gold); margin-left: 10px; letter-spacing: 2px; }
-.tl { padding: 12px 20px 14px; background: var(--pit2); border-top: 1px solid #000; }
-.tl .row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.tl button {
-  height: 34px; min-width: 44px; padding: 0 12px; background: var(--pit3); color: var(--bone); border: 1px solid #5a4e44;
-  font: inherit; font-size: 14px; cursor: pointer; border-radius: 4px;
-}
-.tl button[aria-pressed="true"] { background: var(--bone); color: var(--pit); }
-.tl .clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 96px; }
-.tl .log { margin-left: auto; color: var(--dust); font-size: 14px; }
-.graph { position: relative; height: 120px; background: #120f0d; border: 1px solid #000; }
-.graph svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.graph .fog { position: absolute; top: 0; bottom: 0; right: 0; pointer-events: none; background: repeating-linear-gradient(135deg, #1e1915 0 8px, #17130f 8px 16px); }
-.graph .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bone); pointer-events: none; }
-.graph input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.legend { display: flex; gap: 16px; font-size: 13px; color: var(--dust); margin-top: 6px; }
-.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
-.right { background: var(--pit); border-left: 1px solid #000; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.shop { display: grid; gap: 6px; }
-.item {
-  display: grid; grid-template-columns: 1fr 44px 40px 40px; column-gap: 8px; align-items: center;
-  padding: 6px 8px 6px 12px; background: var(--pit2); border: 1px solid #4a4038; border-radius: 4px;
-}
-.item.own { background: #3d3222; border-color: var(--gold); }
-.item .nm { font-weight: 700; font-size: 15px; }
-.item .nm em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--gold); margin-left: 6px; }
-.item .ds { font-size: 13px; color: var(--dust); }
-.item .ds b { color: var(--gold); }
-.item .lv { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
-.item .lv small { display: block; font-weight: 400; font-size: 11px; color: var(--dust); }
-.item button {
-  height: 40px; background: var(--pit3); color: var(--bone); border: 1px solid #5a4e44; border-radius: 4px;
-  font: inherit; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer;
-}
-.item button:disabled { cursor: default; background: #201b18; border-color: #332c27; color: #a89c8c; }
-.verdict { margin-top: auto; padding: 10px 12px; background: var(--pit2); font-size: 14px; color: var(--dust); }
-.verdict b { color: var(--bone); }
+a:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+.shot { display: block; width: 100%; height: auto; border-radius: 8px; }
 figure { margin: 16px 0; }
 figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760px; }
 </style>
@@ -142,10 +56,10 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
 <body>
 <main>
 <div class="text">
-  <p class="meta">상세 기획서 v0.5 · 초안 · 제목과 세계관은 임시</p>
+  <p class="meta">상세 기획서 v0.6 · 초안 · 제목과 세계관은 임시</p>
   <h1>리와인드 빌드(가제)</h1>
   <p class="lead">정해진 돈으로 강화를 사고, 자동 전투를 앞뒤로 돌려 보며, 이기는 조합을 찾아내는 퍼즐 게임.</p>
-  <p class="meta">v0.2: 암산하기 쉬운 수치, 여러 번 사는 강화, 쌓이는 품목, 정답 비율 난이도.<br>v0.3: 도트 그래픽, 양쪽 스탯 상시 표시.<br>v0.4: 전투가 실제로 움직이며 재생됨, 1대 다수 전투 추가. 3·4·5·7·9장과 시안에 반영했다.<br>v0.5: 결과 그래프를 미리 보여 주지 않음, 스탯을 "회/s"로 표기, 같은 강화는 살수록 비싸짐. 2·3·5·6·9장과 시안에 반영했다.</p>
+  <p class="meta">v0.2: 암산하기 쉬운 수치, 여러 번 사는 강화, 쌓이는 품목, 정답 비율 난이도.<br>v0.3: 도트 그래픽, 양쪽 스탯 상시 표시.<br>v0.4: 전투가 실제로 움직이며 재생됨, 1대 다수 전투 추가. 3·4·5·7·9장과 시안에 반영했다.<br>v0.5: 결과 그래프를 미리 보여 주지 않음, 스탯을 "회/s"로 표기, 같은 강화는 살수록 비싸짐. 2·3·5·6·9장과 시안에 반영했다.<br>v0.6: 시안을 별도 게임 화면으로 분리. 타이틀·스테이지 선택·결과 화면, 동작별 도트 그림, 타격 연출, 효과음, 도트 글꼴을 넣었다. 3·10·11장에 반영했다.</p>
 
   <h2>1. 무엇이 재미인가</h2>
   <p>강화하는 게임에서 가장 즐거운 순간은 "이 조합이 제일 효율 좋네"를 스스로 알아챘을 때다. 이 게임은 그 순간만 남기고 나머지(반복 사냥, 재화 모으기, 손 조작)를 걷어 낸다.</p>
@@ -166,84 +80,26 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
   <p>한 판은 30초 이내의 전투 하나다. 한 스테이지를 푸는 데 걸리는 시간은 2~10분을 목표로 한다.</p>
 
   <h2>3. 플레이 화면 시안</h2>
-  <p>아래 화면은 실제로 눌러 볼 수 있다. 오른쪽의 +, − 로 강화를 사고팔고, <strong>재생</strong>을 누르면 캐릭터가 치고받는 전투가 진행된다. 결과는 미리 보이지 않고, 재생해서 본 구간만 그래프에 남는다. 본 구간은 그래프를 끌어 되감을 수 있다. 수치는 4·5·9장의 규칙으로 계산한 실제 값이다.</p>
-  <div class="presets" role="group" aria-label="예시 스테이지">
-    <button type="button" data-stage="0" aria-pressed="true">1-2 · 1대1</button>
-    <button type="button" data-stage="1" aria-pressed="false">1-5 · 1대1 강타</button>
-    <button type="button" data-stage="2" aria-pressed="false">1-9 · 1대1 대장</button>
-    <button type="button" data-stage="3" aria-pressed="false">2-1 · 1대4</button>
-    <span class="gap"></span>
-    <button type="button" id="answer">별 3개 답 넣어 보기</button>
-  </div>
+  <p>시안은 별도 화면에서 실제로 플레이할 수 있다. 타이틀에서 시작해 스테이지를 고르고, 오른쪽에서 강화를 사고팔고, <strong>재생</strong>을 누르면 캐릭터가 치고받는 전투가 진행된다. 결과는 미리 보이지 않고, 재생해서 본 구간만 그래프에 남는다. 본 구간은 그래프를 끌어 되감을 수 있다. 수치는 4·5·9장의 규칙으로 계산한 실제 값이다.</p>
+  <p><a class="cta" href="play.html">시안 플레이하기</a></p>
 </div>
 
 <figure>
-  <div class="fit" id="fit">
-    <div class="frame" id="frame">
-      <div class="bar">
-        <span class="stage" id="stName"></span>
-        <span class="goals" id="goals"></span>
-        <span class="money"><span id="money"></span>G <small id="budget"></small></span>
-      </div>
-      <div class="body">
-        <div class="left">
-          <div class="view">
-            <img class="bg" src="bg-arena.png" alt="횃불이 켜진 돌벽 투기장 도트 배경. 왼쪽에 검투사, 오른쪽에 적이 서서 싸운다">
-            <div id="actors"></div>
-            <div class="hp me"><span class="who">검투사</span><span class="num" id="hpMeN"></span><div class="track"><div class="fill" id="hpMe"></div></div><div class="st" id="stMe"></div></div>
-            <div class="hp it"><span class="num" id="hpItN"></span><span class="who" id="foeName"></span><div class="track"><div class="fill" id="hpIt"></div></div><div class="st" id="stIt"></div></div>
-            <div class="warn" id="warn">강타 예고</div>
-            <div class="end" id="end"></div>
-          </div>
-          <div class="tl">
-            <div class="row">
-              <button type="button" id="play">재생</button>
-              <span class="clock" id="clock"></span>
-              <button type="button" data-speed="1" aria-pressed="true">1배</button>
-              <button type="button" data-speed="2" aria-pressed="false">2배</button>
-              <button type="button" data-speed="4" aria-pressed="false">4배</button>
-              <button type="button" data-speed="8" aria-pressed="false">8배</button>
-              <span class="log" id="log"></span>
-            </div>
-            <div class="graph">
-              <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-                <g id="slams"></g>
-                <polyline id="lineIt" fill="none" stroke="#e0694f" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-                <polyline id="lineMe" fill="none" stroke="#6fbf7c" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-                <g id="marks"></g>
-              </svg>
-              <div class="fog" id="fog"></div>
-              <div class="head" id="head"></div>
-              <input type="range" id="scrub" min="0" max="300" step="1" value="0" aria-label="전투 시각 이동">
-            </div>
-            <div class="legend">
-              <span><i style="background:#6fbf7c"></i>내 체력</span>
-              <span><i style="background:#e0694f"></i>적 체력 합계</span>
-              <span><i style="background:#8a7a6a"></i>세로 점선: 강타</span>
-              <span>본 구간만 남는다 · 끌어서 되감기</span>
-            </div>
-          </div>
-        </div>
-        <div class="right">
-          <div class="shop" id="shop"></div>
-          <div class="verdict" id="verdict"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <figcaption>배경과 캐릭터 도트는 분위기 확인용으로 GPT Image 2로 생성한 그림이며 실제 게임 리소스가 아니다. 캐릭터마다 그림은 한 장뿐이고, 달려들기·강타 준비·맞을 때 번쩍임·쓰러짐은 그 한 장을 움직여서 표현했다. 실제 게임에서는 동작마다 그림을 따로 그린다. 좁은 화면에서는 1280×720 화면 전체가 축소되어 보인다.</figcaption>
+  <a href="play.html"><img class="shot" src="shot-battle.png" width="1280" height="720" alt="게임 화면 시안. 위에 양쪽 체력과 스탯, 가운데 투기장에서 검투사와 무기를 치켜든 오우거 대장, 아래에 본 구간만 그려진 타임라인, 오른쪽에 강화 상점이 있다"></a>
+  <figcaption>1-9 오우거 대장이 강타를 준비하는 장면. 누르면 시안이 열린다. 배경·캐릭터·아이콘은 분위기 확인용으로 GPT Image 2로 생성한 그림이며 실제 게임 리소스가 아니다. 글꼴은 갈무리(SIL OFL 1.1), 효과음은 브라우저에서 합성한 임시 소리다. 게임 화면은 1280×720 기준으로 창 크기에 맞춰 통째로 커지고 작아진다.</figcaption>
 </figure>
 
 <div class="text">
   <h3>그림체, 움직임, 스탯 표시</h3>
   <ul>
     <li><strong>도트 그래픽</strong>: 옆에서 본 16비트풍 도트. 캐릭터 윤곽이 또렷해 작은 화면에서도 누가 무엇을 하는지 읽힌다.</li>
-    <li><strong>전투는 실제로 움직인다</strong>: 공격할 때 달려들고, 맞으면 번쩍이며 피해 숫자가 뜨고, 강타 1초 전에는 무기를 치켜든다. 누가 언제 무엇을 했는지 동작만 봐도 알 수 있어야 한다.</li>
+    <li><strong>전투는 실제로 움직인다</strong>: 공격할 때 달려들고, 맞으면 번쩍이며 피해 숫자가 뜨고, 강타 1초 전에는 무기를 치켜든다. 캐릭터마다 동작 그림 6장(대기, 준비, 공격, 고유 동작, 맞음, 쓰러짐)을 바꿔 가며 보여 준다. 누가 언제 무엇을 했는지 동작만 봐도 알 수 있어야 한다.</li>
+    <li><strong>맞는 순간의 손맛</strong>: 타격 순간 아주 잠깐 멈추고, 화면이 흔들리고, 불꽃과 소리가 난다. 전투 결과와는 무관한 연출이며, 4배속 이상에서는 멈춤을 뺀다.</li>
     <li><strong>되감아도 같은 장면</strong>: 모든 동작은 시각에 묶여 있다. 타임라인을 12.0초로 끌면 언제나 12.0초의 자세가 나온다.</li>
     <li><strong>스탯은 항상 화면에</strong>: 체력 막대 아래에 양쪽 스탯을 네 칸씩 고정해 둔다. 암산에 필요한 숫자를 메뉴를 열지 않고 볼 수 있어야 한다.</li>
     <li><strong>속도는 "회/s"로</strong>: 공격 속도는 내가 1회/s, 적이 0.5회/s처럼 같은 단위로 적는다. 공격력 × 공격 속도가 곧 1초에 주는 피해다.</li>
     <li><strong>결과는 숨긴다</strong>: 강화를 사도 결과는 나오지 않는다. 재생해서 본 구간까지만 그래프가 그려지고, 아직 안 본 구간은 빗금으로 가려진다.</li>
-    <li><strong>바뀐 값은 금색</strong>: 강화로 달라진 스탯은 색이 바뀐다. 적이 여럿일 때는 "5 × 4 = 20"처럼 합계가 보이고, 하나 쓰러질 때마다 줄어든다.</li>
+    <li><strong>바뀐 값은 금색</strong>: 강화로 달라진 스탯은 색이 바뀐다. 적이 여럿일 때는 "공격력 5×4"와 합계 20이 함께 보이고, 하나 쓰러질 때마다 줄어든다.</li>
     <li><strong>적마다 작은 체력 막대</strong>: 적이 여럿이면 머리 위 막대로 지금 누가 맞고 있는지 보인다.</li>
   </ul>
 
@@ -412,7 +268,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
     <tr><td>제작자가 정한 답 맞히기로 느껴진다</td><td>별 조건을 서로 다른 길에 걸어, 답이 하나가 아님을 드러낸다.</td></tr>
     <tr><td>왜 졌는지 안 읽힌다</td><td>그래프 급락 지점, 사건 표시, 캐릭터 동작을 가장 먼저 만든다. 읽히지 않는 규칙은 넣지 않는다.</td></tr>
     <tr><td>이겨도 시원하지 않다</td><td>간신히 이기는 답 말고 압도하는 답을 스테이지마다 하나 둔다. 승리 연출에 힘을 싣는다.</td></tr>
-    <tr><td>도트 동작 그림이 많이 든다</td><td>캐릭터당 동작은 대기, 공격, 맞음, 쓰러짐 4가지로 고정한다. 강화는 그림이 아니라 색과 효과로 구분한다.</td></tr>
+    <tr><td>도트 동작 그림이 많이 든다</td><td>캐릭터당 동작은 대기, 준비, 공격, 고유 동작 하나, 맞음, 쓰러짐 6가지로 고정한다. 강화는 그림이 아니라 색과 효과로 구분한다.</td></tr>
     <tr><td>스테이지 제작이 오래 걸린다</td><td>전 조합 자동 계산 도구를 먼저 만든다. 적 체력과 예산을 바꾸면 정답 비율이 바로 나온다.</td></tr>
   </table></div>
 
@@ -421,7 +277,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
     <tr><th>단계</th><th>만드는 것</th><th>통과 기준</th></tr>
     <tr><td>0 확인</td><td>이 문서의 시안 네 스테이지를 직접 풀어 보기</td><td>답을 찾았을 때 "아" 소리가 나는가.</td></tr>
     <tr><td>1 시제품</td><td>챕터 1의 10스테이지와 챕터 2의 3스테이지, 임시 그림</td><td>처음 보는 사람이 설명 없이 3스테이지를 푼다.</td></tr>
-    <tr><td>2 세로 조각</td><td>도트 캐릭터 동작 4가지, 되감기 연출, 승리 연출</td><td>이기는 장면이 다시 보고 싶다.</td></tr>
+    <tr><td>2 세로 조각</td><td>도트 캐릭터 동작 6가지, 되감기 연출, 승리 연출</td><td>이기는 장면이 다시 보고 싶다.</td></tr>
     <tr><td>3 분량</td><td>챕터 2~4, 스테이지 제작 도구</td><td>40스테이지 전부 정답 비율 목표 안, 클리어 조합 2가지 이상.</td></tr>
     <tr><td>4 출시 준비</td><td>저장, 설정, 번역, 스토어 페이지</td><td>-</td></tr>
   </table></div>
@@ -436,6 +292,5 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; max-width: 760
   </ul>
 </div>
 </main>
-<script src="app.js?v=3"></script>
 </body>
 </html>
