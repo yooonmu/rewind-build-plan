@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED CORNER · 다시 붙여!</title>
+<style>
+@font-face{font-family:G;src:url(./Galmuri11.woff2)}
+@font-face{font-family:G;src:url(./Galmuri11-Bold.woff2);font-weight:700}
+:root{--cream:#ece0c2;--fade:#cab593;--coal:#100c09;--red:#ff6949;--gold:#f2c14e;--green:#97db94;--line:#60462e;--gap:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#100d0a;color:var(--cream);font:15px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1000px;margin:auto;padding:22px 18px 34px}
+h1,h2,p,figure{margin:0}
+h1{font-size:20px;display:flex;gap:15px;align-items:center}
+h1 i{font:italic 1000 32px/1 Impact,"Arial Black",sans-serif;color:var(--red);letter-spacing:-1px}
+header p,figcaption{font-size:14px;color:var(--fade);margin:10px 0 14px}
+button{min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){background-color:#452c1b;color:#fff4d6}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+button:disabled{opacity:.55;cursor:default}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:#1f1812}
+nav button{text-align:left;padding:12px 14px 11px;border-bottom:3px solid transparent}
+nav button+button{border-left:1px solid var(--line)}
+nav button[aria-pressed=true]{background:#3b2016;border-bottom-color:var(--red)}
+nav b,nav small{display:block}nav b{font-size:17px}nav small{font-size:13px;color:var(--fade);margin-top:3px}
+#show{font:15px/1.5 G,monospace;border:1px solid var(--line);border-top:0;background:#1b130e}
+.line,.stats,.head,.hud b,.guide,.deal,.result,.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.line{background:#110e0b;padding:0 15px;color:var(--fade);font-size:14px}
+.line button{font-size:13px}
+.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.fade{color:var(--fade)}
+.hud{background:#090806;display:grid;grid-template-columns:1fr 90px 1fr;gap:16px;align-items:center;padding:9px 18px 13px}
+.hud b{font-size:18px}.hud output{font-size:22px;text-align:center}
+.track{height:11px;background:#382a1c;margin-top:5px}
+.track i{display:block;height:100%;background:var(--green)}
+.right .track i{margin-left:auto;background:var(--red)}
+.arena{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2.45;background:url(./arena.png) center 80%/cover;image-rendering:pixelated;container-type:inline-size}
+.arena:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#140b06a8 0%,transparent 45%,#270e0022 84%,#13090399)}
+.people{position:absolute;inset:0;z-index:-1;display:flex;justify-content:space-between}
+.fan{width:12.5%;align-self:flex-start;aspect-ratio:1.12;background:url(./crowd_idle.png) var(--place)/400% 200%;filter:sepia(.6) saturate(.8) brightness(.74);margin-top:3%;transition:transform .19s}
+.roar .fan{background-image:url(./crowd_cheer.png);filter:sepia(.45) saturate(.95) brightness(.92);transform:translateY(-18%)}
+.roar .fan:nth-child(2n){transform:translateY(-6%)}
+.rail{position:absolute;inset:24% 0 auto;height:5%;background:linear-gradient(#805735,#372217 26%,#301913 75%,#130905);border-bottom:2px solid #1c0e05;z-index:-1}
+.actor,.headshot{background-image:var(--pic);background-size:300% 200%;background-position:0 0;image-rendering:pixelated}
+.actor{position:absolute;bottom:9%;filter:drop-shadow(0 5px 3px #220d0599);aspect-ratio:var(--size);width:var(--w);translate:-50% 0}
+#brick{left:36.5%}#rival{left:62%}
+.bubble{position:absolute;top:6%;left:50%;translate:-50% 0;max-width:90%;width:max-content;padding:5px 14px;background:#140d08f2;color:#ffda94;font-weight:700;font-size:clamp(13px,2.2cqw,24px);text-align:center;transform:rotate(-2deg);box-shadow:2px 3px #8a592e}
+.bubble:empty,.mark:empty{display:none}
+.mark{position:absolute;top:29%;font-weight:700;font-size:clamp(17px,3.1cqw,30px);text-shadow:2px 2px 1px #150703,-1px 0 #150703}
+#leftHit{left:26%}#rightHit{right:23%}
+.foot{position:absolute;bottom:0;inset-inline:0;justify-content:center;background:#100a06e8;padding:5px 8px;text-align:center;font-size:clamp(12px,1.85cqw,18px)}
+.intro{background:#22180f;border-top:1px solid var(--line);padding:12px var(--gap)}
+.stats{flex-wrap:wrap;font-size:14px}
+.stats b{font-weight:400;color:var(--green)}
+.guide{font-size:13px;color:var(--fade);padding:0 0 9px}
+.rack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#140e09;border:1px solid var(--line)}
+.rack button{padding:6px 2px 8px;font-size:14px;background:radial-gradient(ellipse at center,#462b174f,transparent);position:relative;display:grid;justify-items:center}
+.rack button+button{border-left:1px solid #483522}
+.rack button[aria-pressed=true]{background-color:#3c2b16;box-shadow:inset 0 0 0 2px var(--gold)}
+.rack button[aria-pressed=true]:before{content:attr(data-pos);position:absolute;top:5px;left:6px;background:var(--gold);font-weight:bold;color:#190d06;font-size:13px;min-width:20px}
+.bottle{display:block;width:51px;height:56px;background:url(./icons_drugs.png) var(--pos)/400% 300%;image-rendering:pixelated}
+.rack small{color:var(--gold);font-size:13px}
+.rack em{font-style:normal;color:#edb495;font-size:12px}
+.tray{padding:12px var(--gap);border-top:1px solid #46321f}
+.deal{padding-left:var(--gap);background:#110d0a;min-height:72px;border-top:1px solid var(--line)}
+.deal p{font-size:14px}.deal small{color:var(--fade);font-size:13px}
+.door{display:flex;justify-content:center;align-items:center;gap:13px;align-self:stretch;min-width:154px;background:#3a2414;border-left:1px solid #7b5431;font-weight:700;color:var(--gold)}
+.door i{width:31px;height:49px;background:linear-gradient(90deg,#170e08 78%,#f9c372 78%);border:3px solid #916442;border-bottom-color:#ffda89;position:relative}
+.door i:before{content:"";position:absolute;right:9px;top:24px;width:4px;height:4px;background:#f5c581}
+.door:hover i{background:linear-gradient(90deg,#170e08 58%,#f9c372 58%)}
+.watch{padding:18px var(--gap);font-size:15px}
+.result{padding:12px var(--gap);background:#0d0a08;flex-wrap:wrap}
+.result h2{font-size:20px}
+.result button{font-size:13px;color:var(--fade);border:1px solid var(--line);padding:7px 12px}
+.ticket{background:linear-gradient(120deg,#d9bd85,#c8aa76);color:#28180d;position:relative;padding:12px 16px;box-shadow:0 4px 6px #0b0603aa;text-align:left;display:flex;align-items:center;gap:10px;min-height:110px}
+.ticket:hover:not(:disabled){color:#130a03;filter:brightness(1.09)}
+.ticket b{font-size:19px}.ticket span,.ticket small{display:block;font-size:13px}
+.ticket strong{display:inline-block;color:#842616;font-size:14px;border-bottom:2px solid #8a3219;margin-top:3px}
+.headshot{width:92px;flex-shrink:0;aspect-ratio:var(--size);filter:sepia(.4) contrast(1.1)}
+.contracts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.story{padding:14px var(--gap);background:#25180f}
+.story p{font-size:14px;margin:4px 0 12px;color:var(--fade)}
+.story .big{font-size:20px;color:var(--gold)}
+.plain{padding:8px 16px;border:1px solid #8d633c;background:#342215;color:#f9dfb4}
+@media(max-width:730px){
+ :root{--gap:10px}main{padding:14px 9px 24px}nav button{padding:10px 7px}nav b{font-size:15px}nav small{font-size:12px}
+ .hud{padding:8px 10px 10px;gap:8px;grid-template-columns:1fr 55px 1fr}.hud b{font-size:14px}.hud output{font-size:16px}
+ .arena{aspect-ratio:2.05}.actor{bottom:12%}.fan{margin-top:5%}.bubble{top:5%}
+ .contracts{gap:9px}.ticket{padding:9px;gap:5px}.headshot{width:66px}.ticket b{font-size:16px}
+ .stats{font-size:13px;gap:6px}.deal p,.deal small,.guide{font-size:12px}.door{min-width:110px;gap:7px;font-size:13px}
+ .rack button,.rack small{font-size:12px}
+}
+@media(max-width:550px){
+ h1{font-size:17px;gap:9px}h1 i{font-size:24px}header p,figcaption{font-size:13px}
+ nav button{text-align:center}nav small{display:none}nav b{font-size:14px}
+ .line{font-size:12px;padding:0 8px}.line button{font-size:12px}
+ .hud b{font-size:12px;gap:3px}.hud output{font-size:14px}.track{height:8px}
+ .arena{aspect-ratio:1.69}.actor{bottom:17%;width:calc(1.25 * var(--w))}#brick{left:33%}#rival{left:66%}
+ .fan{margin-top:8%;scale:1.27}.bubble{top:6%;padding:3px 7px}.mark{top:28%}
+ .rack{grid-template-columns:repeat(3,minmax(0,1fr))}.rack button{padding:5px 2px}.rack button:nth-child(n+4){border-top:1px solid var(--line)}
+ .bottle{width:38px;height:42px}.door i{height:42px;width:25px}.deal{min-height:72px}.contracts{grid-template-columns:1fr}
+ .ticket{min-height:98px;padding:8px 12px}.headshot{width:86px}.story p,.watch{font-size:13px}.result h2,.story .big{font-size:17px}
+ .result,.head{font-size:13px}.result button{padding:4px 7px;font-size:12px}.guide{flex-wrap:wrap;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.fan{transition:none}.roar .fan,.roar .fan:nth-child(2n){transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><i>RED CORNER</i>다시 붙여!</h1>
+<p>같은 첫 경기에서 출발하는 세 갈래 대진 · 3경기 플레이 시안</p></header>
+<nav aria-label="첫 경기 약 조합 선택">
+<button data-start="0"><b>압승 · 도전자</b><small>첫 강타보다 빠르게</small></button>
+<button data-start="1"><b>접전 · 재대결</b><small>체력 8로 살아남기</small></button>
+<button data-start="2"><b>패배 · 복수전</b><small>한 번 당한 강타를 기억한다</small></button>
+</nav>
+<figure>
+<div id="show"></div>
+<figcaption>위에서 첫 경기 예시를 바꿀 수 있어요. 실제 대진은 먹인 약과 경기 결과로 정해집니다.</figcaption>
+</figure>
+</main>
+<script>
+const $=s=>document.querySelector(s), show=$('#show'), img='./';
+const pictures={hero:[135,90,34],ogre:[151,112,38],minotaur:[201,127,45],thug:[128,88,33],champion:[168,122,40]};
+const foes={
+ opener:['철갑 오우거','ogre',180,12,100],
+ challenger:['황소대가리','minotaur',330,17,118],
+ local:['똘배','thug',235,14,0],
+ return:['철갑 오우거','ogre',255,12,100],
+ star:['불독','champion',530,22,152],
+ gate:['황소대가리','minotaur',385,18,128],
+ final:['철갑 오우거','ogre',340,15,115]
+};
+const meds=[
+ ['황소 강장제',0,0,3,10],['폭주 엑기스',7,0,7,20],
+ ['철분 시럽',1,1,32,8],['산삼',10,1,55,14],
+ ['캔커피',2,2,15,10],['번개 드링크',8,2,25,16]
+];
+const presets=[[0,1,5],[2],[4]],attrs=['공격','체력','속도'],tech=['연타','맷집','발놀림'];
+const effects=['세 번째 공격마다 피해 1.5배','체력 절반 이하에서 한 번 +45','첫 강타 회피'];
+const stories=[
+ ['압승','“저놈, 황소랑 붙여 봐!”','강타가 나오기도 전에 끝났다. 황소대가리가 관중석에서 내려왔다.'],
+ ['재대결','“한 번 더! 한 번 더!”','오우거가 자리를 뜨지 않는다. 관중이 철망을 두드리며 두 번째 경기를 요구한다.'],
+ ['복수전','“브릭, 다음엔 숙여!”','브릭이 오우거의 어깨가 들리는 순간을 기억했다. 다음 오우거전에서 첫 강타를 피한다.']
+];
+let state,frame;
+function start(i){
+ cancelAnimationFrame(frame);
+ state={preset:i,picks:[...presets[i]],base:[20,100,100],night:1,wins:0,foe:'opener',style:-1,tox:0,scar:false,story:-1,duck:false,contract:'데뷔전',history:[]};
+ document.querySelectorAll('nav button').forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
+ prepare();
+}
+function preview(s){
+ const values=s.base.slice(),counts=[0,0,0];
+ let tox=s.tox;
+ for(const p of s.picks){
+  const [,,family,n,dose]=meds[p];values[family]+=n;counts[family]++;tox+=dose;
+ }
+ const style=s.style<0?counts.indexOf(2):s.style;
+ const [power,hp,rate]=values;
+ return {power:Math.round(power*(s.scar?1.2:1)),hp,rate,values,style,tox};
+}
+function portrait(pic){
+ const [w,h,size]=pictures[pic];
+ return `--pic:url(${img+pic}.png);--size:${w}/${h};--w:${size}%`;
+}
+function scene(s,b){
+ const [name,pic,max]=foes[s.foe];
+ const fans=[1,6,2,4,7,0,5,3].map(n=>`<i class="fan" style="--place:${n%4*100/3}% ${n>3?100:0}%"></i>`).join('');
+ return `<div class="line"><span>${s.night} / 3　${s.contract}</span><span>${s.wins}승 ${s.night-1-s.wins}패</span><button data-reset>처음부터</button></div>
+ <div class="hud"><div><b>BRICK <span class="green" id="myhp">${b.hp}</span></b><div class="track"><i id="mybar"></i></div></div><output id="clock">VS</output>
+ <div class="right"><b><span class="red" id="foehp">${max}</span>${name}</b><div class="track"><i id="foebar"></i></div></div></div>
+ <div class="arena"><div class="people">${fans}</div><div class="rail"></div>
+ <div class="actor" id="brick" style="${portrait('hero')}"></div><div class="actor" id="rival" style="${portrait(pic)}"></div>
+ <div class="bubble"></div><span class="mark red" id="leftHit"></span><span class="mark gold" id="rightHit"></span><div class="foot"></div></div>
+ <div id="corner"></div>`;
+}
+function prepare(){
+ const s=state,b=preview(s),[name,pic,,atk,slam]=foes[s.foe];
+ show.innerHTML=scene(s,b);
+ $('.foot').textContent=slam?`${name}　6초에 강타 ${slam} · 이후 4초간 빈틈`:`${name}　2초마다 피해 ${atk}`;
+ $('.bubble').textContent=s.night===1?'“빨간 놈, 처음 보는데?”':s.foe==='return'||s.foe==='final'?'“지난번 그 둘이야!”':s.foe==='star'?'“불독이다!”':'“브릭! 브릭!”';
+ const hint=s.duck&&pic==='ogre'?'브릭이 첫 강타를 기억한다 · 자동 회피':b.style<0?'같은 계열 두 병이면 새 기술':`${tech[b.style]} · ${effects[b.style]}`;
+ $('#corner').innerHTML=`<div class="intro"><div class="stats"><b>공격 ${b.power}</b><b>체력 ${b.hp}</b><b>속도 ${(b.rate/100).toFixed(2)}</b><span class="${b.tox>100?'red':'gold'}">독성 ${b.tox}/100</span></div></div>
+ <div class="tray"><div class="guide"><span>오늘 먹일 약　${s.picks.length} / 3</span><span>다시 누르면 취소</span></div>
+ <div class="rack">${meds.map(([title,icon,f,n,t],i)=>{
+  const index=s.picks.indexOf(i);
+  return `<button data-med="${i}" data-pos="${index+1}" aria-pressed="${index>=0}" ${index<0&&s.picks.length===3?'disabled':''}>
+  <i class="bottle" style="--pos:${icon%4*100/3}% ${Math.floor(icon/4)*50}%"></i>${title}<small>${attrs[f]} +${f===2?(n/100).toFixed(2):n}</small><em>${['강장','보약','각성'][f]} · 독성 ${t}</em></button>`;
+ }).join('')}</div></div>
+ <div class="deal"><div><p class="gold">${hint}</p><small>${b.tox>100?'경기 후 광폭 · 공격 +20%, 받는 피해 +2':s.scar?'광폭 · 공격 +20%, 받는 피해 +2':'문을 나서면 약효가 몸에 남습니다'}</small></div><button class="door" data-door><i></i>출전문</button></div>`;
+}
+function match(s,b){
+ const [,pic,max,atk,slam]=foes[s.foe],learned=s.duck&&pic==='ogre';
+ let hp=b.hp,left=max,t=0,gauge=0,hits=0,recovered=false,escaped=false,first='',after=0;
+ const log=[];
+ function event(actor,amount,note='',voice=''){log.push({t,hp,left,actor,amount,note,voice})}
+ event(0,0,'','“시작해!”');
+ for(t=1;t<=200;t++){
+  if(slam&&t===48)event(0,0,learned?'지난번과 같은 어깨 동작':'강타 준비','');
+  gauge+=b.rate;
+  if(gauge>=1000){
+   gauge-=1000;hits++;
+   const combo=b.style===0&&hits%3===0,d=Math.round(b.power*(combo?1.5:1));
+   left=Math.max(0,left-d);
+   event(1,d,combo?'연타':'',combo?'“또 들어갔다!”':'');
+   if(!left)break;
+  }
+  if(t%20||slam&&t%60===20&&t>60)continue;
+  const big=slam&&t%60===0;
+  if(big&&!escaped&&(learned||b.style===2)){
+   escaped=true;first=learned?'지난 강타 회피':'발놀림';after=hp;
+   event(2,0,first,'“피했다!”');continue;
+  }
+  const d=(big?slam:atk)+(s.scar?2:0);
+  hp=Math.max(0,hp-d);
+  if(big&&!first){first='강타';after=hp}
+  event(2,d,big?'강타':'',big&&hp?'“아직 서 있어!”':'');
+  if(!hp)break;
+  if(b.style===1&&!recovered&&hp*2<=b.hp){
+   recovered=true;hp+=45;event(3,45,'맷집','“일어나!”');
+  }
+ }
+ const won=hp*max>left*b.hp,end=Math.min(200,t);
+ return {hp,left,won,end,log,first,after,route:!won?2:end<60?0:1};
+}
+function pose(id,p,move=0){
+ const el=$(id);el.style.backgroundPosition=`${p%3*50}% ${p>2?100:0}%`;el.style.transform=`translateX(${move}%)`;
+}
+function play(){
+ const s=state,b=preview(s),r=match(s,b),foe=foes[s.foe],quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ $('#corner').innerHTML=`<div class="watch head"><span class="gold">${s.contract}</span><span class="fade">자동 경기 · 2배속</span></div>`;
+ const arena=$('.arena'),bubble=$('.bubble'),foot=$('.foot'),leftHit=$('#leftHit'),rightHit=$('#rightHit');
+ let startTime,at=0,strike=0,voice=0,beat=0;
+ function draw(now){
+  startTime??=now;
+  const time=(now-startTime)/50;
+  if(time>=strike){pose('#brick',0);pose('#rival',0);leftHit.textContent=rightHit.textContent=''}
+  if(time>=voice){bubble.textContent='';arena.classList.remove('roar')}
+  if(time>=beat)foot.textContent=foe[4]?`다음 강타까지 ${((60-time%60)/10).toFixed(1)}초`:'똘배 · 연속 공격';
+  if(!quiet&&foe[4]&&time>=48&&time<60)pose('#rival',1);
+  while(at<r.log.length&&r.log[at].t<=time){
+   const e=r.log[at++];strike=time+4;
+   if(e.actor===1){
+    if(!quiet){pose('#brick',2,24);pose('#rival',4,4)}
+    rightHit.textContent='−'+e.amount;
+   }else if(e.actor===2){
+    if(!quiet){pose('#brick',e.amount?4:0,-9);pose('#rival',2,-19)}
+    leftHit.textContent=e.amount?'−'+e.amount:'회피';
+   }else if(e.actor===3)leftHit.textContent='+'+e.amount;
+   if(e.note){
+    foot.textContent=e.note+(e.note==='강타'?' · 체력 '+e.hp:'');beat=time+15;
+    if(e.t===48){bubble.textContent='';arena.classList.remove('roar')}
+   }
+   if(e.voice&&!(e.t>=48&&e.t<60)){
+    bubble.textContent=e.voice;voice=time+15;arena.classList.toggle('roar',e.t>0);
+   }
+   $('#myhp').textContent=e.hp;$('#foehp').textContent=e.left;
+   $('#mybar').style.width=(100*e.hp/b.hp)+'%';$('#foebar').style.width=(100*e.left/foe[2])+'%';
+  }
+  $('#clock').textContent=(Math.min(time,r.end)/10).toFixed(1);
+  if(time<r.end+7){frame=requestAnimationFrame(draw);return}
+  pose('#brick',r.hp?0:5);pose('#rival',r.left?0:5);
+  leftHit.textContent=rightHit.textContent='';
+  arena.classList.add('roar');
+  bubble.textContent=s.night===1?stories[r.route][1]:r.won?(s.story===2&&foe[1]==='ogre'?'“이번엔 브릭이다!”':'“브릭! 브릭!”'):'“다음엔 누가 나와?”';
+  foot.textContent=`${(r.end/10).toFixed(1)}초　${r.hp&&r.left?'판정':'KO'}　${r.won?'브릭 승리':foe[0]+' 승리'}`;
+  result(s,b,r);
+ }
+ frame=requestAnimationFrame(draw);
+}
+function ticket(id,title,prize){
+ const [name,pic,hp]=foes[id];
+ return `<button class="ticket" data-contract="${id}"><i class="headshot" style="${portrait(pic)}"></i><div><small>${title}</small><b>${name}</b><span>체력 ${hp}</span><strong>${prize}</strong></div></button>`;
+}
+function result(s,b,r){
+ const win=s.wins+Number(r.won),record=`${win}승 ${s.night-win}패`,first=s.night===1;
+ const route=first?r.route:s.story;
+ const verdict=first?stories[route][0]:s.night===3?'마지막 경기':r.won?'계약 성사':'계약 실패';
+ let moment=r.first?`6초 · ${r.first} 후 체력 ${r.after}`:'첫 강타 전 KO';
+ if(!foes[s.foe][4])moment=`똘배전 · 남은 체력 ${r.hp}`;
+ if(first&&r.after===8&&s.picks.includes(2))moment+=' · 철분 시럽 +32';
+ let content=`<div class="result"><h2 class="${r.won?'green':'red'}">${verdict}　${record}</h2><button data-retry>약 다시 고르기</button></div><div class="story"><b class="gold">${moment}</b>`;
+ if(first){
+  const special=route===0?'challenger':'return';
+  content+=`<p>${stories[route][2]}</p><div class="head">두 번째 경기 계약</div><div class="contracts">${ticket(special,route===0?'도전장':route===1?'관중 지명':'설욕전','이기면 불독과 대결')}${ticket('local','일반 대진','이기면 다음 경기 체력 +40')}</div>`;
+ }else if(s.night===2){
+  const main=s.foe!=='local'&&r.won;
+  const next=main?'star':s.foe==='local'&&route!==0?'final':'gate';
+  const line=main?'흥행주가 불독의 계약서를 내민다.':s.foe==='local'&&r.won?'전담 의무진이 붙었다. 마지막 경기 시작 체력 +40.':'간판 경기는 놓쳤다. 마지막 상대가 기다린다.';
+  content+=`<p>${line}</p>${ticket(next,'마지막 경기',main?'간판전 계약':'대진 수락')}`;
+ }else{
+  const text=s.foe==='star'&&r.won?'불독을 꺾었다. 내일 포스터의 얼굴은 브릭이다.':r.won?'마지막 경기를 따냈다.':win===0?'3패 · 방출':'마지막 경기에서 패했다.';
+  content+=`<p>${text}</p><p>${[...s.history,foes[s.foe][0]+(r.won?' 승':' 패')].join('　/　')}</p><button class="plain" data-reset>첫 경기부터 다시</button>`;
+ }
+ $('#corner').innerHTML=content+'</div>';
+ s.pending={...s,base:b.values,night:s.night+1,wins:win,picks:[],style:b.style,story:route,
+   scar:s.scar||b.tox>100,tox:Math.max(0,b.tox-(b.tox>100?100:0)-10),
+   duck:route===2&&!r.first.includes('회피')&&(first||s.duck),
+   history:[...s.history,foes[s.foe][0]+(r.won?' 승':' 패')]};
+ if(s.foe==='local'&&r.won)s.pending.base[1]+=40;
+}
+document.querySelector('nav').onclick=e=>{
+ const button=e.target.closest('button');if(button)start(+button.dataset.start);
+};
+show.onclick=e=>{
+ const button=e.target.closest('button');if(!button||button.disabled)return;
+ const d=button.dataset;
+ if('med' in d){
+  const i=+d.med,p=state.picks.indexOf(i);
+  if(p<0)state.picks.push(i);else state.picks.splice(p,1);
+  if(state.night===1)document.querySelectorAll('nav button').forEach((el,n)=>el.setAttribute('aria-pressed',presets[n].length===state.picks.length&&presets[n].every(id=>state.picks.includes(id))));
+  prepare();$(`[data-med="${i}"]`).focus({preventScroll:true});return;
+ }
+ if('reset' in d)start(state.preset);
+ if('door' in d)play();
+ if('retry' in d){delete state.pending;prepare()}
+ if(d.contract){
+  state=state.pending;state.foe=d.contract;state.contract=button.querySelector('small').textContent;prepare();
+ }
+ if(show.getBoundingClientRect().top<0)show.scrollIntoView({block:'start'});
+};
+start(1);
+</script>
+</body>
+</html>
