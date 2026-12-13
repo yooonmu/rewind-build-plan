@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED CORNER · 세 가지 시즌</title>
+<style>
+@font-face{font-family:G;src:url(Galmuri11.woff2)}
+@font-face{font-family:G;src:url(Galmuri11-Bold.woff2);font-weight:700}
+:root{--paper:#ece0c2;--fade:#c3ae8c;--coal:#120e0b;--line:#53402e;--red:#ff6949;--gold:#f2c14e;--green:#97db94;--ink:#100c09;--gap:16px}
+*{box-sizing:border-box}
+body{background:#100d0a;color:var(--paper);margin:0;font:15px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1020px;margin:auto;padding:20px 20px 36px}
+h1,h2,p,figure{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+button:disabled{cursor:default;opacity:.55}
+button:not(:disabled):hover{color:#fff6dd;background-color:#382719}
+header,.bar,.between,.bottom,.foot,.meterlabel,.name,.resulthead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{display:flex;align-items:center;gap:14px;font-size:18px}
+.logo{font:italic 1000 32px/.95 Impact,"Arial Black",sans-serif;letter-spacing:-1px;color:var(--red);transform:scaleX(.88);transform-origin:left;margin-right:-.12em}
+header small,.lead,figcaption,.muted,.foot{color:var(--fade)}
+.lead{margin:10px 0 17px}
+.modes,.votes{display:grid;grid-template-columns:repeat(3,1fr)}
+.modes{border:1px solid var(--line);border-bottom:0}
+.modes button{position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:16px 12px 14px 17px;background:#1d1610;border-right:1px solid var(--line);border-bottom:3px solid transparent}
+.modes button:last-child{border-right:0}
+.modes button[aria-pressed=true]{border-color:var(--line);border-bottom-color:var(--red);background:#392117}
+.modes button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1b120be6 5%,transparent 100%)}
+.modes span{font-weight:700;font-size:19px;text-shadow:1px 2px 2px #100a05}
+.modes em{color:var(--red);font:700 15px G;margin-right:10px}
+.modes small{display:block;color:#deccad;font-size:13px;text-shadow:0 1px 2px #070403,0 0 5px #070403}
+.modes .crop{position:absolute;inset:0;overflow:hidden;z-index:-2}
+.modes .art{position:absolute;right:-12px;bottom:-18px;width:122px;height:105px;opacity:.87;image-rendering:pixelated;background:url(./fighter_sit.png) center 5%/140px auto no-repeat}
+.modes .scout{background:url(./ogre.png) 50% 0/300% 200%;width:155px;height:114px;right:-22px;bottom:-20px}
+.modes .rival{background:url(./ogre.png) 0 0/300% 200%;width:210px;height:156px;right:-48px;bottom:-54px}
+#game{border:1px solid var(--line);background:#19120d;font:15px/1.5 G,monospace;box-shadow:0 12px 28px #05030255}
+.bar{background:#0c0a08;padding:0 18px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap;gap:0 12px}
+.bar .gold{margin-right:auto}
+.bar button{color:var(--fade);font-size:13px;padding:0 6px}
+.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+.room{position:relative;isolation:isolate;display:grid;grid-template-columns:30% 28% 42%;align-items:center;min-height:300px;padding:16px 18px 17px;background:#1c110b;overflow:hidden}
+.room:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#100b07a6,#1b1308dd 65%),url(./room.png) center 27%/cover;filter:sepia(.25)}
+.portrait{position:relative;align-self:stretch;min-height:255px;background:radial-gradient(ellipse at center,#ae662a60,transparent 70%);isolation:isolate}
+.portrait img{position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);height:112%;width:134%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:sepia(.23) brightness(.93) drop-shadow(0 5px 6px #080402)}
+.portrait strong{position:absolute;left:0;bottom:-3px;background:#110b07e8;color:#e6c99d;font:700 14px G;padding:4px 8px;border-left:3px solid #ba3925}
+.monitor{position:relative;background:#0b100c;padding:10px 12px;border:5px solid #332e25;outline:2px solid #090905;box-shadow:0 -3px #76624b,inset 0 0 24px #030503;color:var(--green);font-variant-numeric:tabular-nums}
+.monitor:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#02090420 3px 4px)}
+.name{font-weight:bold;font-size:18px;margin-bottom:5px}
+.stat{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:7px;min-height:31px}
+.stat b{font-size:19px}
+.stat span:last-child{color:var(--gold);font-size:13px;min-width:40px;text-align:right}
+.meterlabel{border-top:1px dashed #465040;margin:6px 0 5px;padding-top:7px;font-size:14px}
+.meter{background:#363626;height:8px;display:flex;overflow:hidden}
+.meter i{background:#cfa459}.meter i+i{background:var(--red)}
+.diagnosis{font-size:13px;margin-top:6px;min-height:20px}
+.book{margin-left:18px;padding:14px 16px;background:#261a11;box-shadow:inset 0 0 0 1px #695137,0 6px 10px #13090199}
+.book .between{font-size:13px;color:var(--fade)}
+.book h2{font-size:19px;margin:3px 0 7px}
+.book .foe{display:flex;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:9px;border-bottom:1px dashed #72583e}
+.mini{width:74px;height:55px;flex-shrink:0;background-size:300% 200%;image-rendering:pixelated}
+.book .rule{font-size:14px;color:#e3d0ae}
+.book .detail{color:var(--gold);margin-top:5px;font-size:14px}
+.book .readout{margin-top:9px;background:#160f0a;padding:7px 9px;font-size:14px}
+.paths{display:flex;gap:5px;justify-content:space-between;margin:6px 0;color:#dcc6a1;font-size:13px}
+.paths .active{color:var(--gold)}
+.shelf{background:linear-gradient(#281b11,#1c130e);padding:12px 18px;border-top:4px solid #5b3c23;border-bottom:1px solid var(--line)}
+.shelf .between{font-size:14px;color:var(--fade);margin:0 0 8px}
+.drugs{display:grid;grid-template-columns:repeat(6,1fr);background:#100b07;border:1px solid #68492e}
+.drugs button{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:7px 2px 9px;border-right:1px solid #49331f;font-size:14px;background:radial-gradient(ellipse at center 46%,#50321766,transparent 67%)}
+.drugs button:last-child{border:0}
+.drugs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold);background-color:#392919}
+.drugs button b{font-size:14px;font-weight:400}
+.drugs button small{color:var(--gold);font-size:13px}
+.drugs .tox{color:#ecaa8b;font-size:12px}
+.drugs .pick{position:absolute;top:5px;left:6px;font-size:13px;line-height:21px;width:21px;color:var(--ink);background:var(--gold);font-weight:700}
+.bottle{display:block;width:55px;height:60px;background:url(./icons_drugs.png) 0 0/400% 300%;image-rendering:pixelated;margin:0 auto 4px}
+.bottom{padding:0 0 0 18px;min-height:78px;gap:12px}
+.bottom p{font-size:14px}
+.bottom small{color:var(--fade);font-size:13px;display:block;margin-top:2px}
+.door{background:#392718;display:flex;align-items:center;justify-content:center;gap:16px;min-width:170px;align-self:stretch;border-left:1px solid #715033;font-weight:700;color:var(--gold)}
+.door i{display:block;height:56px;width:35px;background:linear-gradient(90deg,#27170f 0 83%,#f7bc63 83%);border:3px solid #7f5a37;border-bottom:3px solid #f4bd6a;position:relative;box-shadow:4px 3px 10px #f38c3c33}
+.door i:before{content:"";position:absolute;right:8px;top:27px;width:4px;height:4px;background:#e6ad62}
+.door:not(:disabled):hover{background:#5a3720}
+.door:hover i{background:linear-gradient(90deg,#27170f 0 60%,#f7bc63 60%)}
+figcaption{font-size:14px;margin-top:12px}
+.foot{margin-top:24px;font-size:14px}
+.votes{gap:7px;margin-top:8px}
+.votes button{border:1px solid var(--line);background:#1b150f;font-weight:600}
+[data-choice][data-choice-selected]{border-color:var(--red);color:var(--red);background:#342016}
+.hud{display:grid;grid-template-columns:1fr 86px 1fr;align-items:center;padding:12px 18px 15px;background:#090806;gap:20px}
+.hud .between{font-size:17px;margin-bottom:5px}
+.hp{height:13px;background:#33271e;overflow:hidden}
+.hp i{height:100%;display:block;background:var(--green)}
+.enemy .hp i{margin-left:auto;background:var(--red)}
+#clock{font-size:24px;text-align:center}
+.ring{aspect-ratio:16/8;position:relative;overflow:hidden;background:url(./arena.png) center bottom/cover;image-rendering:pixelated;isolation:isolate}
+.sprite{position:absolute;bottom:12%;background-size:300% 200%;image-rendering:pixelated;filter:drop-shadow(0 6px 3px #2f170caa)}
+#me{width:33%;aspect-ratio:1.5;left:18%}
+#them{width:39%;aspect-ratio:151/112;right:16%}
+#them.spike{width:50%;aspect-ratio:198/105;right:8%}
+.call{position:absolute;top:5%;left:10%;right:10%;text-align:center;font-size:clamp(14px,2.3vw,22px);font-weight:bold;text-shadow:1px 2px 1px #050200,0 0 8px #110500}
+.hit{position:absolute;font-size:clamp(18px,3vw,32px);font-weight:bold;top:28%;text-shadow:2px 2px #140602}
+#mine{left:28%}#theirs{right:28%}
+.impact{animation:rise .48s both}
+@keyframes rise{0%{transform:translateY(10px)}65%{opacity:1}100%{transform:translateY(-18px);opacity:0}}
+.comment{padding:12px 18px;min-height:54px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.result{padding:14px 18px 18px;background:#1e150f;border-top:1px solid var(--line)}
+.resulthead{font-size:16px}
+.resulthead b{font-size:23px}
+.result p{margin-top:6px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.actions button{padding:7px 16px;border:1px solid #7a5d3f}
+.actions .next{background:var(--paper);color:var(--ink);font-weight:700}
+.actions .next:hover{background:#ffe7ac;color:var(--ink)}
+@media(max-width:780px){
+ main{padding:14px 12px 30px}.room{grid-template-columns:27% 30% 43%;padding:14px 12px}.book{padding:10px;margin-left:12px}.monitor{padding:8px}.book .mini{display:none}.modes button{padding:12px 8px}.modes .art{opacity:.55}.modes small{font-size:12px}.stat{gap:3px}.stat b{font-size:17px}.drugs button b{font-size:13px}.shelf{padding:10px}.bar{padding:0 10px}
+}
+@media(max-width:660px){
+ main{padding:12px 8px 24px}.logo{font-size:24px}.lead{font-size:13px;margin:8px 0 12px}h1{font-size:15px;gap:8px}header small{font-size:11px}header{flex-wrap:wrap;gap:3px}
+ .modes span{font-size:16px}.modes em{font-size:13px;margin-right:4px}.modes button{padding:10px 6px}.modes small{display:none}.modes .art{opacity:.4;right:-40px;bottom:-43px}
+ .bar{font-size:12px;gap:0 6px;padding:0 8px}.bar button{font-size:12px;padding:0 3px}.room{grid-template-columns:45% 55%;padding:10px;row-gap:12px}.portrait{min-height:190px}.portrait img{width:142%;bottom:-6%}.portrait strong{font-size:12px;left:-3px}.stat{min-height:25px}.stat b{font-size:15px}.stat,.meterlabel,.diagnosis{font-size:12px}.name{font-size:15px}.monitor{padding:5px 7px}
+ .book{margin:0;grid-column:1/-1;position:relative}.book .mini{display:block;width:58px;height:43px}.book h2{font-size:16px;margin:0}.book .foe{margin:0 0 5px;padding-bottom:5px}.book .readout{margin-top:4px;padding:4px 6px}.book .detail,.book .rule,.book .between,.book .readout,.paths{font-size:12px}
+ .drugs{grid-template-columns:repeat(3,1fr)}.drugs button:nth-child(-n+3){border-bottom:1px solid var(--line)}.drugs button{padding:3px 1px}.bottle{width:38px;height:42px;margin:0 auto}.drugs button small,.drugs .tox{font-size:12px}.shelf .between{font-size:12px}.shelf{padding:6px}
+ .bottom{padding-left:9px;min-height:70px}.bottom p,.bottom small{font-size:12px}.door{min-width:108px;gap:7px;font-size:13px}.door i{width:26px;height:45px}.hud{padding:9px;gap:9px;grid-template-columns:1fr 40px 1fr}.hud .between{font-size:13px;gap:2px}.hp{height:8px}#clock{font-size:16px}.ring{aspect-ratio:16/10}.comment,.result{padding:10px;font-size:13px}.resulthead{font-size:13px}.result p,figcaption{font-size:13px}.actions button{padding:6px 10px;font-size:13px}.votes button{font-size:13px}.foot{margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.impact{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="logo">RED CORNER</span>세 가지 시즌</h1><small>플레이 시안 · 예시 수치</small></header>
+<p class="lead">같은 선수, 같은 여섯 병. 4번째 밤부터 두 경기씩 비교해 보세요.</p>
+<nav class="modes" aria-label="시안 전환">
+<button data-mode="0"><i class="crop"><i class="art"></i></i><span><em>A</em>체질</span><small>두 병으로 기술을 만든다</small></button>
+<button data-mode="1"><i class="crop"><i class="art scout"></i></i><span><em>B</em>공략</span><small>6초 안에 강타를 끊는다</small></button>
+<button data-mode="2"><i class="crop"><i class="art rival"></i></i><span><em>C</em>앙숙</span><small>상대도 내 습관을 배운다</small></button>
+</nav>
+<figure>
+<div id="game"></div>
+<figcaption id="caption"></figcaption>
+</figure>
+</main>
+<script>
+const $=s=>document.querySelector(s), game=$('#game'), art='./';
+const drugs=[
+ ['황소 강장제',0,0,3,10],['폭주 엑기스',7,0,6,20],
+ ['철분 시럽',1,1,33,8],['산삼',10,1,78,14],
+ ['캔커피',2,2,0.1,10],['번개 드링크',8,2,0.24,16]
+];
+const fam=['강장','보약','각성'], stat=['공격','체력','속도'];
+const styles=['연타','맷집','발놀림'], moves=['세 번째 공격마다 2배','체력 절반 이하일 때 한 번 +55','첫 강타나 반사 회피'];
+const side=['광폭','비대','불면'], effects=['공격 +20% · 받는 피해 +2','체력 +30% · 속도 −15%','속도 +20% · 시작 체력 80%'];
+const counters=['철갑 · 매 타격 피해 −8','분쇄 · 강타 피해 +45','가시 · 맞을 때마다 4 반사'];
+const captions=[
+ '같은 계열을 두 병 고르면 기술이 정해져요. 다음 경기에도 그 기술을 씁니다.',
+ '오우거의 강타는 6초마다, 가시 기사의 반사는 갑옷을 깨기 전까지 이어집니다.',
+ '오우거가 오늘 가장 독했던 계열에 대비해 돌아옵니다. 오늘 지면 브릭도 첫 강타를 피하는 법을 배웁니다.'
+];
+const fresh=()=>({night:4,win:2,loss:1,base:[22,152,1],tox:[26,24,24],effect:-1,style:-1,counter:-1,learn:false,picks:[],recap:null});
+let mode=0,states=[fresh(),fresh(),fresh()],frame;
+const sum=a=>a.reduce((x,y)=>x+y,0), dominant=a=>a.indexOf(Math.max(...a));
+const fmt=(n,i)=>i===2?n.toFixed(2):n;
+function opponent(m,s){
+ const spike=m!==2&&s.night===5;
+ return {spike,name:spike?'가시 기사':'철갑 오우거',img:spike?'spike':'ogre',hp:s.night===4?390:spike?470:465,atk:spike?15:12};
+}
+function build(m,s,picks){
+ const raw=s.base.slice(),dose=[0,0,0],count=[0,0,0];
+ for(const id of picks){
+  const [,,i,x,t]=drugs[id];raw[i]+=x;dose[i]+=t;count[i]++;
+ }
+ const stats=raw.slice(),tox=s.tox.map((x,i)=>x+dose[i]);
+ if(s.effect===0)stats[0]=Math.round(stats[0]*1.2);
+ if(s.effect===1){stats[1]=Math.round(stats[1]*1.3);stats[2]*=.85}
+ if(s.effect===2)stats[2]*=1.2;
+ stats[2]=Math.round(stats[2]*100)/100;
+ const style=m!==0?-1:s.style>=0?s.style:count.indexOf(2);
+ return {stats,raw,dose,tox,style,hp:Math.round(stats[1]*(s.effect===2?.8:1))};
+}
+function fight(m,s,b){
+ const f=opponent(m,s),[atk,max,spd]=b.stats;
+ let hp=b.hp,foe=f.hp,gauge=0,hits=0,guard=false,guts=false,broken=false,damage=0,t=0;
+ const events=[],notes=[];
+ function record(by,msg='',note=''){
+  if(note)notes.push(`${(t/10).toFixed(1)}초 ${note}`);
+  events.push({t,hp,foe,by,msg,note});
+ }
+ function suffer(n,msg,special){
+  if(!guard&&special&&(b.style===2||(s.learn&&msg==='강타'))){
+   guard=true;record(1,'회피',s.learn?'지난 강타 회피':'발놀림');return;
+  }
+  n+=s.effect===0?2:0;hp=Math.max(0,hp-n);
+  record(1,`−${n}`,msg);
+  if(hp>0&&b.style===1&&!guts&&hp<=max/2){
+   guts=true;hp+=55;record(2,'+55','맷집');
+  }
+ }
+ record(-1);
+ for(t=1;t<=200;t++){
+  gauge+=Math.round(spd*100);
+  if(gauge>=1000){
+   gauge-=1000;hits++;
+   const combo=b.style===0&&hits%3===0;
+   const d=Math.max(1,atk*(combo?2:1)-(s.counter===0?8:0));
+   foe=Math.max(0,foe-d);damage+=d;
+   let tag=combo?'연타':'';
+   if(m===1&&f.spike&&d>=30&&!broken){broken=true;tag='가시 파괴'}
+   record(0,`−${d}`,tag);
+   if(!foe)break;
+   if((f.spike&&!broken)||s.counter===2)suffer(f.spike?9:4,'반사',true);
+   if(!hp)break;
+  }
+  if(t%20===0){
+   if(!f.spike&&t%60===0){
+    if(m===1&&damage>=180)record(1,'저지','강타 저지');
+    else suffer(78+(s.counter===1?45:0),'강타',true);
+    damage=0;
+   }else suffer(f.atk,'',false);
+   if(!hp)break;
+  }
+ }
+ const end=Math.min(t,200),won=hp*f.hp>foe*max;
+ const event=notes.filter(x=>!x.includes('반사')).slice(0,3).join(' · ');
+ return {events,end,won,hp,foe,decision:!!hp&&!!foe,event,notes};
+}
+function advance(m,s,b,r){
+ const effect=sum(b.tox)>100?dominant(b.tox):-1,rest=Math.max(0,sum(b.tox)-(effect>=0?100:0)-10);
+ const next={...s,night:s.night+1,win:s.win+Number(r.won),loss:s.loss+Number(!r.won),base:b.raw.slice(),style:b.style,picks:[],recap:null,
+ effect:effect>=0?effect:s.effect,counter:m===2&&sum(b.dose)?dominant(b.dose):-1,learn:m===2&&!r.won};
+ next.tox=b.tox.map(x=>sum(b.tox)?x*rest/sum(b.tox):0);
+ return next;
+}
+function bar(s){
+ return `<div class="bar"><b>${s.night}번째 밤 / 10</b><span class="gold">${['체질','공략','앙숙'][mode]}</span><button id="reset">처음부터</button></div>`;
+}
+function page(s){
+ const f=opponent(mode,s),b=build(mode,s,s.picks),prev=build(mode,s,[]),total=Math.round(sum(b.tox)),add=sum(b.dose);
+ const famNext=dominant(b.tox),target=dominant(b.dose),style=b.style;
+ let title,body,detail='',readout;
+ if(mode===0){
+  title=s.style<0?'새 기술':'몸에 밴 기술';
+  body=s.style>=0?moves[s.style]:`<div class="paths">${fam.map((v,i)=>`<span class="${style===i?'active':''}">${v} ${s.picks.filter(id=>drugs[id][2]===i).length}/2</span>`).join('')}</div>`;
+  readout=style<0?'강장 연타 · 보약 맷집 · 각성 발놀림':`${styles[style]}${s.style<0?' · '+moves[style]:' · 영구'}`;
+ }else if(mode===1){
+  title=f.spike?'가시 갑옷':'강타를 끊어라';
+  body=f.spike?'공격마다 9 반사 · 한 방에 30 이상이면 파괴':'6초마다 피해 78 · 직전 6초에 180 이상 때리면 저지';
+  const amount=f.spike?b.stats[0]:Math.floor(b.stats[2]*6)*b.stats[0],goal=f.spike?30:180;
+  readout=`${f.spike?'한 방':'첫 6초'} ${amount} / ${goal}　${amount>=goal?(f.spike?'파괴':'저지'):'부족 '+(goal-amount)}`;
+ }else{
+  title=s.night===4?'재대결 계약':'두 번째 대결';
+  body=s.night===4?'오늘 독성이 가장 높은 계열에 맞춰 내일 훈련한다.':s.counter>=0?counters[s.counter]:'상대가 알아낸 버릇 없음';
+  readout=s.night===4?(add?'내일 '+counters[target]:'내일 같은 상대 · 키운 약에 따라 변화'):(s.learn?'브릭 · 첫 강타 회피':'지난 경기 승리 · 상대 체력 +75');
+ }
+ if(mode===0&&style>=0&&s.style<0)detail='오늘부터 시즌 끝까지';
+ const warning=total>100?`${side[famNext]} · ${effects[famNext]}`:s.effect>=0?`${side[s.effect]} · ${effects[s.effect]}`:`내일 ${mode===2?'재대결':'가시 기사 · 반사 9'}`;
+ return `${bar(s)}
+ <div class="room">
+ <div class="portrait"><img src="./fighter_sit${s.learn?'_hurt1':''}.png" alt="대기실의 브릭"><strong>BRICK　${s.win}승 ${s.loss}패</strong></div>
+ <div class="monitor"><div class="name">신체 기록</div>
+ ${[1,0,2].map(i=>`<div class="stat"><span>${stat[i]}</span><b>${fmt(b.stats[i],i)}</b><span>${b.stats[i]>prev.stats[i]?'+'+fmt(b.stats[i]-prev.stats[i],i):''}</span></div>`).join('')}
+ <div class="meterlabel"><span>독성</span><b class="${total>100?'red':'gold'}">${total} / 100</b></div>
+ <div class="meter"><i style="width:${total-add}%"></i><i style="width:${add}%"></i></div>
+ <div class="diagnosis ${total>100?'red':'muted'}">${total>100?'경기 후 '+side[famNext]:s.effect>=0?side[s.effect]+' · 부작용 1/3':'부작용 0/3'}</div></div>
+ <div class="book"><div class="foe"><div class="mini" style="background-image:url(${art+f.img}.png)"></div>
+ <div><h2>${f.name}</h2><div class="rule">체력 ${f.hp} · ${f.spike?'반사 9':`6초마다 강타 ${s.counter===1?123:78}`}</div></div></div>
+ <div class="between">${title}</div><div class="rule">${body}</div><div class="readout gold">${readout}</div>${detail?`<div class="detail">${detail}</div>`:''}</div>
+ </div>
+ <div class="shelf"><div class="between"><span>오늘 먹일 약　<b class="gold">${s.picks.length} / 3</b></span><span>다시 누르면 취소</span></div>
+ <div class="drugs">${drugs.map(([name,icon,i,x,tox],id)=>{
+ const pos=s.picks.indexOf(id);
+ return `<button data-id="${id}" aria-pressed="${pos>=0}" ${pos<0&&s.picks.length===3?'disabled':''}>
+ ${pos>=0?`<span class="pick">${pos+1}</span>`:''}<i class="bottle" style="background-position:${icon%4*100/3}% ${Math.floor(icon/4)*50}%"></i>
+ <b>${name}</b><small>${stat[i]} +${fmt(x,i)}</small><span class="tox">${fam[i]} · 독성 ${tox}</span></button>`;
+ }).join('')}</div></div>
+ <div class="bottom"><div><p class="${total>100?'red':''}">${s.night===5&&s.effect<0&&total<=100?'5번째 밤 · 마지막 비교 경기':warning}</p><small>${total>100?'부작용은 다음 경기부터 적용':s.effect===2?'시작 체력 '+b.hp:'문을 나서면 약효가 영구히 남습니다'}</small></div>
+ <button class="door" id="door"><i></i>출전문</button></div>`;
+}
+function pose(el,p,x=0){el.style.backgroundPosition=`${p%3*50}% ${Math.floor(p/3)*100}%`;el.style.transform=`translateX(${x}%)`}
+function ring(m,s,b,r,show){
+ const f=opponent(m,s);
+ game.innerHTML=bar(s)+`<div class="hud"><div><div class="between"><b>BRICK</b><span id="our" class="green"></span></div><div class="hp"><i id="ourBar"></i></div></div>
+ <span id="clock"></span><div class="enemy"><div class="between"><span id="their" class="red"></span><b>${f.name}</b></div><div class="hp"><i id="theirBar"></i></div></div></div>
+ <div class="ring"><div class="call gold" id="call"></div><div id="me" class="sprite" style="background-image:url(${art}hero.png)"></div><div id="them" class="sprite ${f.img}" style="background-image:url(${art+f.img}.png)"></div><div class="hit red" id="mine"></div><div class="hit gold" id="theirs"></div></div>
+ <div id="after" aria-live="polite"></div>`;
+ const me=$('#me'),them=$('#them'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function score(e,t){
+  $('#our').textContent=e.hp;$('#their').textContent=e.foe;
+  $('#ourBar').style.width=e.hp/b.stats[1]*100+'%';$('#theirBar').style.width=e.foe/f.hp*100+'%';
+  $('#clock').textContent=(t/10).toFixed(1);
+ }
+ function finish(){
+  s.recap={b,r};
+  const next=advance(m,s,b,r),last=s.night===5;
+  score(r,r.end);pose(me,r.hp?0:5);pose(them,r.foe?0:5);
+  $('#mine').textContent=$('#theirs').textContent='';
+  $('#call').textContent=`${(r.end/10).toFixed(1)}초　${r.decision?'판정':'KO'}`;
+  let carry;
+  if(m===0)carry=b.style>=0?`영구 기술 · ${styles[b.style]}`:'기술 미정 · 다음 경기에서 다시 선택';
+  if(m===1)carry=last?`가시 반사 ${r.notes.filter(n=>n.includes('반사')).length}회`:'다음 상대 · 가시 기사, 한 방 30에 갑옷 파괴';
+  if(m===2)carry=last?(s.counter>=0?counters[s.counter]:'특별 훈련 없음'):`재대결 · ${next.counter>=0?counters[next.counter]:'상대 훈련 없음'}${next.learn?' / 브릭 첫 강타 회피':''}`;
+  $('#after').innerHTML=`<div class="result"><div class="resulthead"><b class="${r.won?'green':'red'}">${r.won?'승리':'패배'}</b><span>${next.win}승 ${next.loss}패${next.loss>=3?' · 방출':''}</span></div>
+  <p>${r.event||'기본 공격'} </p><p class="gold">${carry}</p>
+  <p class="muted">영구 성장　${stat.map((v,i)=>`${v} ${fmt(next.base[i],i)}`).join(' · ')}　독성 ${Math.round(sum(next.tox))}</p>
+  ${sum(b.tox)>100?`<p class="red">진단서　${side[next.effect]} · ${effects[next.effect]}</p>`:''}
+  <div class="actions"><button id="retry">약 다시 고르기</button><button class="next" id="next">${last?'다른 안 보기 · '+['B','C','A'][m]:'5번째 밤'}</button></div></div>`;
+ }
+ if(show){finish();return}
+ $('#after').innerHTML='<div class="comment"><span id="ticker"></span><span class="muted">자동 경기 · 2배속</span></div>';
+ let cursor=0,begin=null,until=0,notice=0;
+ function play(now){
+  begin??=now;
+  const t=Math.min((now-begin)/50,r.end);
+  if(t>=until){pose(me,0);pose(them,0)}
+  if(t>=notice)$('#call').textContent=!f.spike&&t%60>=42?'강타 준비':'';
+  while(cursor<r.events.length&&r.events[cursor].t<=t){
+   const e=r.events[cursor++];
+   if(e.by<0)continue;
+   if(!reduced&&e.by===0){pose(me,2,29);pose(them,4,5)}
+   if(!reduced&&e.by===1){pose(them,2,-21);pose(me,4,-4)}
+   until=t+3;
+   const float=$(e.by===0?'#theirs':'#mine');
+   float.classList.remove('impact');void float.offsetWidth;float.classList.add('impact');float.textContent=e.msg;
+   if(e.note){$('#call').textContent=e.note;notice=t+11}
+  }
+  score(r.events[cursor-1],t);
+  $('#ticker').textContent=f.spike?'가시 기사':`강타까지 ${((60-t%60)/10).toFixed(1)}초`;
+  if(reduced&&t>=until)$('#mine').textContent=$('#theirs').textContent='';
+  if(now-begin>=r.end*50+400){finish();return}
+  frame=requestAnimationFrame(play);
+ }
+ frame=requestAnimationFrame(play);
+}
+function render(){
+ cancelAnimationFrame(frame);
+ const s=states[mode];
+ document.querySelectorAll('[data-mode]').forEach((el,i)=>el.setAttribute('aria-pressed',i===mode));
+ $('#caption').textContent=captions[mode];
+ if(s.recap)ring(mode,s,s.recap.b,s.recap.r,true);else game.innerHTML=page(s);
+}
+document.querySelector('.modes').onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ mode=Number(btn.dataset.mode);render();
+};
+game.onclick=e=>{
+ const button=e.target.closest('button');if(!button||button.disabled)return;
+ const s=states[mode],id=button.dataset.id;
+ if(id!==undefined){
+  const index=s.picks.indexOf(+id);
+  if(index<0)s.picks.push(+id);else s.picks.splice(index,1);
+  render();$(`[data-id="${id}"]`).focus({preventScroll:true});return;
+ }
+ if(button.id==='door'){
+  const b=build(mode,s,s.picks);
+  ring(mode,s,b,fight(mode,s,b),false);
+ }else{
+  if(button.id==='reset')states[mode]=fresh();
+  if(button.id==='retry')s.recap=null;
+  if(button.id==='next'){
+   if(s.night===5)mode=(mode+1)%3;
+   else states[mode]=advance(mode,s,s.recap.b,s.recap.r);
+  }
+  render();
+ }
+ if(game.getBoundingClientRect().top<0)game.scrollIntoView({block:'start'});
+};
+render();
+</script>
+</body>
+</html>
