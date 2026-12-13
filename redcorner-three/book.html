@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED CORNER · 사흘간의 베팅</title>
+<style>
+@font-face{font-family:G;src:url(./Galmuri11.woff2)}
+@font-face{font-family:G;src:url(./Galmuri11-Bold.woff2);font-weight:700}
+:root{--ink:#211910;--coal:#100e0b;--cream:#ece0c2;--fade:#c5b698;--line:#634d35;--red:#ff7357;--blue:#95c7e0;--gold:#f2c14e;--green:#98dc9a;--paper:#cdb98f;--rust:#8c281b;--pad:18px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);font:15px/1.5 G,monospace;background:#110e0b;word-break:keep-all}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(#100b08b8,#110b07db),url(./room.png) center/cover;image-rendering:pixelated}
+main{max-width:1050px;margin:auto;padding:18px 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;min-height:44px;border:1px solid var(--line);padding:8px 14px;touch-action:manipulation}
+button:not(:disabled):hover{filter:brightness(1.2);box-shadow:inset 0 0 0 1px currentColor}
+button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}button:disabled{cursor:default;opacity:.49}
+h1,h2,h3,p,figure{margin:0}small,.sm{font-size:13px}strong,b{font-weight:700}
+.red{color:var(--red)}.blue{color:var(--blue)}.gold{color:var(--gold)}.dim{color:var(--fade)}.green{color:var(--green)}
+.flex,.split,header,.brand,.tools,.cash,.tabs,.title,.chipset,.buttons,.purse,.statline,.fightpick,.strip,.heading,.item,.action,.sides,.ticks{display:flex;gap:10px;align-items:center}
+.split,header,.title,.strip,.statline,.action,.heading,.purse{justify-content:space-between}
+.wrap{flex-wrap:wrap}.center{text-align:center}.grow{flex:1;min-width:0}
+header{margin-bottom:14px;flex-wrap:wrap}.brand{align-items:baseline;gap:14px}
+h1{font:italic 1000 34px/.96 Impact,"Arial Black",sans-serif;color:#ff563a;letter-spacing:-1.4px;transform:skewX(-4deg)}
+.brand span{font-size:14px;color:var(--fade)}
+.tools{gap:4px}.tools button{font-size:13px;padding:6px 11px;border:0;color:var(--fade);background:#130f0ae6}
+#app{border:1px solid #59412d;box-shadow:0 12px 40px #080503;background:var(--coal)}
+.cash{justify-content:space-between;background:#0b0906;border-bottom:1px solid #473524;padding:10px var(--pad)}
+.cash b{display:block;font-size:21px;line-height:1.42}.cash small{color:var(--fade);display:block}
+.cash>div+div{text-align:right}.cash .date{text-align:left;margin-right:auto}
+.date .ticks{gap:3px;margin-top:4px}.ticks i{width:20px;height:4px;background:#4d3922}.ticks .done{background:#aa9164}.ticks .hot{background:var(--red)}
+.cash .amount{color:var(--green)}.cash .due{color:var(--red)}.cash .part{min-width:16%}
+.title{padding:13px var(--pad);background:#231910;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.title h2{font-size:19px}.title p{font-size:13px;color:var(--fade);margin-top:3px}
+.label{display:inline-block;letter-spacing:.07em;font-size:12px;color:var(--gold)}
+.paper{position:relative;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(90deg,#50361814,transparent 18%,#4a321515 49.8%,#fff2c829 50.2%,transparent 72%,#69412025),repeating-linear-gradient(4deg,#4d250505 0 1px,transparent 1px 4px);box-shadow:inset 0 0 28px #6a41194d}
+.paper .muted{color:#57432f}.paper .stamp{color:var(--rust);padding:2px 9px;border:3px double;transform:rotate(-4deg);font-weight:bold;display:inline-block}
+.board{padding:14px var(--pad) 18px}.boardhead{border-bottom:3px double #57432f;padding-bottom:9px;margin-bottom:13px;font-size:14px;flex-wrap:wrap}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) 31% minmax(0,1fr);align-items:stretch;gap:24px}
+.wing{display:grid;gap:14px}.pair{position:relative;display:grid;background:#dec9a288;border:1px solid #7b5b37}
+.pair.current{outline:2px solid var(--rust)}.pair:after{content:"";position:absolute;right:-15px;top:50%;width:14px;border-top:2px solid #674526}
+.wing.last .pair:after{right:auto;left:-15px}
+.seed{font-size:14px;display:flex;align-items:center;gap:5px;padding:2px 8px 2px 0;position:relative;border:0;min-height:61px;text-align:left}
+.seed+.seed{border-top:1px dashed #88663e}.seed span:nth-child(2){flex:1}.seed small{display:block;font-size:12px}
+.seed .price{font-size:14px;white-space:nowrap;color:#762819;font-weight:bold}
+.seed.out{background:#51352216;color:#665238}.out .portrait{filter:grayscale(1) sepia(.35);opacity:.58}
+.out strong{text-decoration:line-through 2px #893222}
+.seed.chosen{background:#382716;color:var(--cream)}.seed.chosen .price{color:var(--gold)}
+.seed.marked:after{content:"우승권";position:absolute;right:8px;bottom:0;font-size:11px;color:var(--rust);background:#e2c084;padding:0 4px}
+.portrait,.man{background:var(--img) 0 0/300% 200% no-repeat;aspect-ratio:var(--ratio);image-rendering:pixelated}
+.portrait{display:block;width:64px;flex:none;filter:sepia(.28) contrast(1.14)}
+.knockout{position:relative;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.knockout:after,.knockout:before{content:"";position:absolute;top:24%;bottom:24%;border:solid #674526;border-width:0 2px 0 0;left:-11px}
+.knockout:after{left:auto;right:-11px}
+.semis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.semi{position:relative;display:grid;gap:3px}.semi:before{content:"";position:absolute;left:-11px;width:11px;top:50%;border-top:2px solid #674526}
+.semi+.semi:before{left:auto;right:-11px}
+.semi div,.finalist{display:grid;align-items:center;justify-content:center;min-height:37px;font-size:13px;border:1px solid #8c6945;background:#c2a677}
+.finalist{flex:1;background:#ddc9a1;padding:2px 4px}
+.roundtag{font-weight:bold;font-size:13px;color:#6b2115}
+.cup{font-size:18px;border-block:3px double #6b4f30;padding:6px 0;color:#752518}
+.profile{display:flex;align-items:center;gap:14px;background:#1f180f;padding:12px var(--pad);min-height:105px}
+.profile .portrait{width:105px}.profile h3{font-size:19px}.profile p,.sub{color:var(--fade);font-size:13px}
+.profile .numbers{color:var(--cream);font-size:14px;margin:4px 0}
+.ticketbox{padding:14px var(--pad);border-top:1px solid var(--line);background:linear-gradient(90deg,#1a130e,#231a11)}
+.chipset{gap:5px;flex-wrap:wrap}.chipset button{min-width:50px;padding:7px 10px;background:#140f0b;font-size:14px}
+button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);border-color:var(--gold);background:#382810}
+.primary{background:#d1af74;color:#211506;min-height:50px;font-weight:700;border:1px solid #eacc93;padding:9px 21px}
+.action{border-top:1px dashed #785936;padding-top:12px;margin-top:12px;flex-wrap:wrap}.action p{font-size:14px}
+.buttons{gap:7px}.buttons button{flex:1}.right{text-align:right}
+.straps{background:#1f170f;color:#e4cda8;font-size:13px;padding:9px var(--pad);display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;border-bottom:1px solid #473624}
+.stock{padding:16px var(--pad);background:linear-gradient(#110b05b8,#190e06f7),url(./room.png) center 52%/cover}
+.stock h3{font-size:17px;margin:6px 0 10px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.options button{text-align:left;background-color:#19130e;padding:14px;min-height:94px}
+.options .on,.item.on{background-color:#352611}.item span{min-width:0}.item small{display:block;color:#dac5a2;margin-top:4px}
+.item .cost{margin-left:auto;color:var(--gold);white-space:nowrap}
+.vial{display:block;flex:none;width:54px;height:59px;image-rendering:pixelated;background:url(./icons_drugs.png) var(--pos)/400% 300% no-repeat}
+.powers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.powers button{text-align:left;font-size:15px;color:var(--ink);background-color:var(--paper);border:0;padding:15px}
+.powers small{display:block;margin-top:5px}.powers .on{box-shadow:inset 0 0 0 3px #8e281b;background-color:#f2d6a1}
+.shop{margin-top:20px}.shop .item{min-height:75px}.notice{font-size:13px;margin:12px 0 0}
+.arena{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2.75;background:url(./arena.png) center 85%/cover;image-rendering:pixelated;container-type:inline-size}
+.arena:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#81170047,transparent 41%,transparent 59%,#15405955),linear-gradient(#160d05a0,transparent 60%,#170d0570)}
+.people{position:absolute;inset:0;display:flex}.fan{width:12.5%;aspect-ratio:1.15;align-self:start;background:url(./crowd_idle.png) var(--pos)/400% 200%;filter:sepia(.57) brightness(.7);margin-top:1%}
+.cheer .fan{background-image:url(./crowd_cheer.png);filter:sepia(.39) brightness(.91)}
+.cheer .fan:nth-child(odd){translate:0 -10%}
+.rail{position:absolute;inset:21% 0 auto;height:5%;background:linear-gradient(#906443,#2d1c0f 30%,#422917 73%,#180d06)}
+.man{position:absolute;bottom:8%;left:34%;width:var(--width);translate:-50%;scale:var(--face) 1;filter:drop-shadow(0 6px 3px #220c02a8)}
+.man.b{left:66%}.arena.live{aspect-ratio:2.3}
+.vs{position:absolute;left:50%;top:50%;translate:-50% -50%;color:#f2d49b;font-size:4cqw;text-shadow:2px 3px #44200c;font-weight:bold;rotate:-8deg}
+.bubble,.call{position:absolute;left:50%;top:5%;translate:-50% 0;background:#120d09eb;color:#ffdfa1;padding:3px 12px;text-align:center;width:max-content;max-width:95%;font-size:clamp(13px,2cqw,20px)}
+.bubble:empty,.call:empty{display:none}.call{top:auto;bottom:0;background:#100b08f0;color:var(--cream);font-size:clamp(12px,1.8cqw,18px)}
+.hit{position:absolute;top:29%;left:24%;font-weight:bold;font-size:clamp(17px,3.4cqw,32px);text-shadow:2px 2px #1d0a02}
+.hit.last{left:auto;right:24%}
+.duel{display:grid;grid-template-columns:1fr 1fr}
+.fighter{display:flex;flex-direction:column;border-top:3px solid currentColor;background:#24160f;padding:12px var(--pad)}
+.fighter.blue{background:#101b21}.fighter h3{font-size:19px}.fighter .quote{font-size:19px;font-weight:700}
+.fighter p{font-size:13px;color:var(--fade);margin:4px 0}
+.fighter .trait{color:var(--cream)}.statline{font-size:14px;color:var(--cream);margin:7px 0;flex-wrap:wrap;gap:4px 12px}
+.fighter .bet{width:100%;border:1px solid;margin-top:auto;font-weight:bold}
+.fighter .history{min-height:23px;margin-bottom:7px}.fighter .form{color:#e1c99e}
+.fighter .bet[aria-pressed=true]{color:#130e09;background:var(--red);border-color:transparent}
+.blue .bet[aria-pressed=true]{background:var(--blue)}
+.fighter .delta{color:var(--gold)}.rack{padding:10px var(--pad);border-block:1px solid #443220;background:#19130d}
+.bottles{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.bottles button{display:flex;align-items:center;padding:3px 9px 3px 3px;font-size:13px}.bottles .vial{width:36px;height:40px}
+.assign{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.assign p{font-size:13px}.assign button{padding:5px 12px;font-size:14px}
+.score{display:grid;grid-template-columns:1fr 80px 1fr;padding:13px var(--pad);background:#080705;align-items:center;gap:12px}
+.score b{font-size:18px}.bar{height:12px;background:#372b21;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--red)}.blue .bar i{background:var(--blue);margin-left:auto}
+#clock{text-align:center;font-size:21px}
+.report{padding:15px var(--pad)}.report h2{font-size:22px}
+.line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #604b36;font-size:14px}
+.wrapup{padding:22px var(--pad)}.wrapup .line{border-color:#93704c}.wrapup h2{font-size:24px}
+.ledger{max-width:700px;margin:auto}.ledger p{margin-top:12px}.ledger .line b{color:#742515}
+.end{min-height:190px;display:grid;place-content:center;gap:7px;text-align:center;background:linear-gradient(#140d07ad,#130c07de),url(./room.png) center/cover}
+.end h2{font-size:29px}.end p{color:var(--cream)}
+dialog{background:var(--coal);color:var(--cream);border:1px solid var(--line);padding:0;width:min(960px,96vw);max-width:none;max-height:94dvh}
+dialog::backdrop{background:#050302c9}dialog .title{position:sticky;top:0;z-index:2}
+.guide{padding:10px var(--pad) 20px}.guide p{margin:9px 0;color:var(--fade);font-size:14px}
+.guide h3{margin-top:14px;font-size:16px}
+figcaption{font:13px/1.6 "Malgun Gothic",sans-serif;color:var(--fade);margin-top:12px}
+@media(max-width:820px){
+ :root{--pad:12px}main{padding:13px 10px 22px}.tree{gap:17px;grid-template-columns:1fr 29% 1fr}.seed{font-size:13px}.seed .price{font-size:13px}.portrait{width:52px}.knockout:after{right:-8px}.knockout:before{left:-8px}.semi div,.finalist{font-size:12px}
+ .cash b{font-size:18px}.chipset button{padding:7px}.fighter h3,.fighter .quote{font-size:17px}
+ .arena{aspect-ratio:2.5}.primary{padding:9px 15px}.item{gap:6px}.options button{padding:10px}
+}
+@media(max-width:690px){
+ :root{--pad:10px}body{font-size:14px}main{padding:7px 7px 22px}.brand span{display:none}h1{font-size:25px}header{gap:3px;margin:0 0 5px}
+ .tools{gap:1px}.tools button{padding:5px 7px;font-size:12px;min-width:44px}
+ .cash{gap:5px}.cash small,.sm,small,.title p,.sub,.straps,.label{font-size:12px}.cash b{font-size:16px}.cash .part{min-width:0}
+ .title{padding:10px;gap:6px}.title h2{font-size:16px}.title button{font-size:12px;padding:5px 9px}
+ .tree{grid-template-columns:1fr 1fr;gap:8px}.knockout{grid-column:1/-1;grid-row:2;gap:5px}.wing{gap:8px}
+ .knockout:after,.knockout:before,.pair:after,.semi:before{display:none}.knockout .roundtag{font-size:12px}.semis{gap:8px}
+ .semi{grid-template-columns:1fr 1fr;gap:3px}.semi div,.finalist{font-size:12px;min-height:30px}
+ .cup{font-size:15px;padding:4px}.board{padding:9px 7px}.boardhead{margin-bottom:8px;font-size:12px;gap:2px}
+ .seed{display:grid;grid-template-columns:39px 1fr;gap:1px 4px;padding:5px 2px;line-height:1.3;font-size:13px;min-height:55px}
+ .seed .portrait{grid-row:1/3;width:40px}.seed .price{font-size:12px}.seed small{display:none}.seed.marked:after{right:2px;bottom:3px}
+ .profile{gap:7px;padding:10px}.profile .portrait{width:65px}.profile h3,.stock h3{font-size:16px}.profile .numbers,.profile p{font-size:12px}
+ .chipset{gap:4px}.chipset button{padding:5px 8px;min-width:47px;font-size:13px}.ticketbox{padding:10px}
+ .buttons,.action>*{width:100%}.action{gap:8px}.action p{font-size:13px}.primary{font-size:14px}
+ .straps{padding:7px 10px}.stats{font-size:12px}.options{gap:5px}.options button{padding:8px 6px}.options .vial{width:36px;height:39px}.options .item{flex-wrap:wrap;align-content:center}
+ .item small,.powers small{font-size:12px}.item b{font-size:13px}.powers{grid-template-columns:1fr}.powers button{padding:10px;font-size:14px}
+ .fighter{padding:8px}.fighter h3,.fighter .quote{font-size:14px}.fighter .split{gap:2px;flex-wrap:wrap}.statline,.fighter p,.assign p,.bottles button{font-size:12px}.statline{display:grid;grid-template-columns:1fr 1fr;gap:1px 4px}.fighter .bet{font-size:13px;padding:5px 1px}
+ .arena,.arena.live{aspect-ratio:1.85}.man{width:calc(var(--width) * 1.18);bottom:13%;left:32%}.man.b{left:68%}
+ .fan{margin-top:5%;scale:1.23}.vs{font-size:6cqw}.score{grid-template-columns:1fr 40px 1fr;gap:7px;padding:9px}
+ .score b,#clock{font-size:14px}.score .split{gap:1px;font-size:12px;flex-wrap:wrap}.bar{height:8px}
+ .report h2{font-size:17px}.report .split{flex-wrap:wrap}.line{font-size:13px;gap:5px}.report{padding:10px}
+ .assign .buttons{width:auto}.assign button{min-width:56px;padding:5px 7px}.bottles{gap:4px}.bottles button{padding:2px 5px 2px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><h1>RED CORNER</h1><span>사흘간의 베팅</span></div>
+<div class="tools"><button data-do="rules">규칙</button><button data-do="sound" id="sound">소리 끔</button><button data-do="reset">새 판</button></div></header>
+<figure><div id="app"></div><figcaption>플레이 시안 · 예시 수치　/　사흘 동안 8인 대회를 세 번 치르고 빚 ◎3,000을 갚으세요.</figcaption></figure>
+</main>
+<dialog id="modal"></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal'),art='./';
+const money=n=>'◎'+n.toLocaleString('ko-KR'),signed=n=>(n>0?'+':n<0?'−':'')+money(Math.abs(n));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(list){
+ const a=list.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+const roster=[
+ ['hero','브릭',196,16,101,2,'연타','세 번째 공격마다 1.6배',135,90,34,1],
+ ['ogre','철갑 오우거',243,22,65,3,'강타','6초마다 추가 피해 32',151,112,38,-1],
+ ['goblin','고블린',144,13,153,0,'잔걸음','공격을 18% 확률로 회피',90,61,25,-1],
+ ['spike','가시 기사',191,17,84,3,'가시','맞을 때마다 피해 4 반사',198,105,47,-1],
+ ['hound','광견',166,12,145,0,'광분','체력 절반 이하에서 속도 +55%',138,59,39,-1],
+ ['lizard','늪지기',194,15,102,1,'재생','매초 체력 3 회복',205,93,46,-1],
+ ['minotaur','황소대가리',221,21,79,1,'돌진','첫 공격에 피해 32 추가',201,127,45,-1],
+ ['champion','불독',228,19,92,2,'맷집','체력 30% 미만에서 한 번 +35',168,122,40,-1],
+ ['thug','똘배',208,17,101,1,'악바리','잃은 체력 25%마다 공격 +3',128,88,34,-1],
+ ['skeleton','뼈다귀',171,17,104,4,'관통','상대 방어 무시',151,95,36,1]
+];
+const meds={
+ bull:['황소 강장제',0,'공격 +5',22],iron:['철분 시럽',1,'최대·현재 체력 +55',20],
+ rush:['각성 캔커피',2,'속도 +0.32',21],deer:['녹용 진액',3,'적중할 때마다 체력 +4',24],
+ balm:['마취 연고',5,'방어 +3',18],wild:['폭주 엑기스',7,'공격 +9 · 방어 −2',25],
+ bolt:['번개 드링크',8,'첫 5초 속도 +0.90',23],snake:['뱀술',11,'치명타 확률 +24%p',20]
+};
+const perks={
+ cover:['보험 증서','단판을 틀리면 판돈의 30% 환급'],
+ long:['역배당 수첩','배당 2배 이상인 단판의 순이익 +50%'],
+ stand:['기록원 완장','단판을 건너뛸 때마다 ◎12'],
+ chain:['연승 도장','단판 연속 적중 시 두 번째부터 순이익 +40%'],
+ lab:['약상 열쇠','오늘과 매일 아침 약 한 병 추가'],
+ cup:['금박 우승권','다음 대회부터 우승권 적중금 +40%']
+};
+const bills=[80,420,2500],rules=['일반 경기','짧은 휴식 · 잃은 체력의 35% 회복','난타전 · 양쪽 모두 공격 +3'];
+const forms=[
+ ['절정 · 공격 +4','atk',4],['무거운 몸 · 속도 −0.18','spd',-18],
+ ['경쾌한 발 · 속도 +0.20','spd',20],['피로 · 공격 −3','atk',-3],
+ ['단단한 수비 · 방어 +3','def',3],['수비 불안 · 방어 −2','def',-2],
+ ['집중 · 치명타 +15%p','crit',15],['정상 컨디션','atk',0]
+];
+const brackets=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13]];
+const stage=m=>m<4?`8강 ${m+1}경기`:m<6?`준결승 ${m-3}경기`:'결승';
+const names=id=>state.f[id].name;
+let state,draft,watch,frame,rate=2,ac,sound=false;
+function tone(hz,duration=.1,power=.035,type='sine'){
+ if(!sound||!ac)return;
+ const osc=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime;
+ osc.frequency.value=hz;osc.type=type;gain.gain.setValueAtTime(power,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain).connect(ac.destination);osc.start();osc.stop(t+duration);
+}
+function player(row){
+ const [pic,name,max,atk,spd,def,trait,description,w,h,width,face]=row;
+ return {pic,name,max,hp:max,atk,spd,def,trait,description,w,h,width,face,crit:10,burst:0,drain:0,hurt:false,drugs:[]};
+}
+function medicate(f,id){
+ const g={...f,drugs:[...f.drugs]};
+ if(!id)return g;
+ g.drugs.push(id);
+ switch(id){
+  case 'bull':g.atk+=5;break;
+  case 'iron':g.max+=55;g.hp+=55;break;
+  case 'rush':g.spd+=32;break;
+  case 'deer':g.drain+=4;break;
+  case 'balm':g.def+=3;break;
+  case 'wild':g.atk+=9;g.def-=2;break;
+  case 'bolt':g.burst+=90;break;
+  case 'snake':g.crit+=24;break;
+ }
+ return g;
+}
+function newSeason(){
+ cancelAnimationFrame(frame);
+ state={day:0,cash:100,paid:0,bag:[],powers:[],streak:0,results:[],hits:0,bets:0};
+ morning();
+}
+function morning(){
+ const s=state;
+ s.f=shuffle(roster).slice(0,8).map(player);
+ s.tree=Array.from({length:8},(_,i)=>i);s.m=0;s.cup=null;s.focus=0;s.streak=0;
+ s.offer=shuffle(Object.keys(meds)).slice(0,4);s.last=null;
+ if(s.powers.includes('lab'))s.bag.push(pick(Object.keys(meds)));
+ const levels=s.f.map(f=>rating(f,s.day)),total=levels.reduce((a,n)=>a+n,0);
+ // 투기장은 평소 전적으로 가격을 매기고, 당일 컨디션은 선수 입장 때 공개한다.
+ shuffle(forms).forEach(([text,key,amount],i)=>{
+  const f=s.f[i];f.reputation=levels[i];f.form=text;f[key]+=amount;
+ });
+ s.cupOdds=levels.map(n=>Math.round(9.3*total/n)/10);
+ draft={who:0,pct:10};screen('opening');
+}
+function rating(f,day){
+ const bonus={hero:1.19,ogre:1.25,goblin:1.2,spike:1.23,hound:1.21,lizard:1.23,minotaur:1.17,champion:1.14,thug:1.2,skeleton:1.13};
+ return f.hp*(f.atk+(day===2?3:0))*(f.spd+f.burst/3)*(1+f.def*.065)*(1+f.drain*.06)*(1+f.crit*.005)*bonus[f.pic];
+}
+function startMatch(){
+ const s=state;
+ s.ids=brackets[s.m].map(slot=>s.tree[slot]);
+ const scores=s.ids.map(i=>s.f[i].reputation),total=scores[0]+scores[1];
+ s.odds=scores.map(x=>Math.max(1.1,Math.round(9.5*total/x)/10));
+ draft={who:null,pct:25,drug:-1,target:null};screen('bet');
+}
+function pair(){
+ return state.ids.map((id,i)=>medicate(state.f[id],draft.target===i?state.bag[draft.drug]:null));
+}
+function fight(fs,day){
+ const hp=fs.map(f=>f.hp),swing=[0,0],meter=[0,0],saved=[false,false],events=[];
+ let t=0;
+ const log=(src,tag,damage=0,heal=0)=>events.push({t,src,tag,damage,heal,hp:[...hp]});
+ function heal(i,n){
+  const old=hp[i];if(old>0)hp[i]=Math.min(fs[i].max,hp[i]+n);return hp[i]-old;
+ }
+ function strike(i,slam){
+  const j=1-i,f=fs[i],g=fs[j];
+  if(g.pic==='goblin'&&Math.random()<.18){log(i,'회피');return}
+  let hit=slam?32:f.atk+(day===2?3:0),tag=slam?'강타':'';
+  if(!slam){
+   swing[i]++;
+   if(f.pic==='hero'&&swing[i]%3===0){hit*=1.6;tag='연타'}
+   if(f.pic==='minotaur'&&swing[i]===1){hit+=32;tag='돌진'}
+   if(f.pic==='thug')hit+=3*Math.floor((1-hp[i]/f.max)*4);
+   if(Math.random()*100<f.crit){hit*=1.75;tag='치명타'}
+  }
+  const d=Math.max(1,Math.round(hit*(.9+.2*Math.random()))-(f.pic==='skeleton'?0:g.def));
+  hp[j]=Math.max(0,hp[j]-d);
+  const leech=heal(i,f.drain);
+  log(i,tag,d,leech);
+  if(hp[j]>0&&g.pic==='spike'){hp[i]=Math.max(0,hp[i]-4);log(j,'반사',4)}
+  for(const k of [i,j])if(hp[k]>0&&!saved[k]&&fs[k].pic==='champion'&&hp[k]<fs[k].max*.3){
+   saved[k]=true;log(k,'맷집',0,heal(k,35));
+  }
+ }
+ for(t=1;t<=200;t++){
+  const first=Math.random()<.5?0:1;
+  for(const i of [first,1-first]){
+   const f=fs[i];
+   meter[i]+=(f.spd+(t<=50?f.burst:0))*(f.pic==='hound'&&hp[i]*2<=f.max?1.55:1);
+   if(f.pic==='ogre'&&t%60===0)strike(i,true);
+   if(!hp[0]||!hp[1])break;
+   if(meter[i]>=1000){meter[i]-=1000;strike(i,false)}
+   if(!hp[0]||!hp[1])break;
+  }
+  if(!hp[0]||!hp[1])break;
+  if(t%10===0)fs.forEach((f,i)=>{if(f.pic==='lizard'&&hp[i]<f.max)log(i,'재생',0,heal(i,3))});
+ }
+ const diff=hp[0]*fs[1].max-hp[1]*fs[0].max;
+ return {events,hp,end:Math.min(t,200),winner:diff===0?Math.floor(Math.random()*2):Number(diff<0),decision:hp.every(n=>n>0)};
+}
+function wager(){
+ return state.cash&&draft.pct?Math.max(1,Math.floor(state.cash*draft.pct/100)):0;
+}
+function returns(n,odds,cup=false){
+ const s=state,p=s.powers;
+ if(cup)return Math.round(n*odds*(p.includes('cup')?1.4:1));
+ const bonus=(p.includes('long')&&odds>=2?.5:0)+(p.includes('chain')&&s.streak>0?.4:0);
+ return n+Math.round(n*(odds-1)*(1+bonus));
+}
+function buyCup(pass){
+ const s=state,n=pass?0:wager();
+ if(n){
+  s.cup={id:draft.who,amount:n,prize:returns(n,s.cupOdds[draft.who],true),out:false};
+  s.cash-=n;
+ }
+ draft={items:[]};screen('crate');
+}
+function lock(pass){
+ const s=state,fs=pair(),n=pass?0:wager(),side=n?draft.who:null;
+ const prize=n?returns(n,s.odds[side]):0;
+ if(draft.target!==null)s.bag.splice(draft.drug,1);
+ s.cash-=n;
+ s.ids.forEach((id,i)=>s.f[id]=fs[i]);
+ watch={fs,n,side,prize,sim:fight(fs,s.day)};
+ screen('ring');run();
+}
+function settle(){
+ const s=state,{fs,n,side,prize,sim:r}=watch,win=s.ids[r.winner],lose=s.ids[1-r.winner],f=s.f[win];
+ const success=side===r.winner;
+ const back=success?prize:n?(s.powers.includes('cover')?Math.floor(n*.30):0):(s.powers.includes('stand')?12:0);
+ if(n){s.bets++;if(success)s.hits++}
+ s.streak=success?s.streak+1:0;
+ s.cash+=back;
+ s.tree.push(win);
+ const left=r.hp[r.winner];f.hp=left;s.f[lose].hp=r.hp[1-r.winner];
+ if(s.m<6){
+  if(left*4<f.max){f.hurt=true;f.max=Math.round(f.max*.9)}
+  f.hp=Math.round(left+(f.max-left)*(s.day===1?.35:.6));
+ }
+ if(s.cup?.id===lose)s.cup.out=true;
+ const bonus=s.m===6&&s.cup?.id===win?s.cup.prize:0;
+ s.cash+=bonus;
+ s.last={win,left,bonus,net:back-n,success};
+ s.m++;
+ s.phase='result';
+ $('#balance').textContent=money(s.cash);
+ $('#lower').innerHTML=result();
+ tone(success||bonus?780:135,.24);
+}
+function advance(){
+ const s=state;
+ if(s.m===7){
+  const due=bills[s.day],cleared=s.cash>=due;
+  const before=s.cash;
+  if(cleared){s.cash-=due;s.paid+=due}
+  s.results.push({name:names(s.last.win),before,paid:cleared?due:0});
+  s.cleared=cleared;
+  screen('ledger');
+ }else if(s.cash===0&&(!s.cup||s.cup.out)&&!s.powers.includes('stand')){
+  s.cleared=false;s.bankrupt=true;screen('ledger');
+ }else if(s.m===4){
+  s.cards=shuffle(Object.keys(perks).filter(k=>!s.powers.includes(k)&&(s.day<2||k!=='cup'))).slice(0,3);
+  s.market=shuffle(Object.keys(meds)).slice(0,3);draft={power:null};screen('shop');
+ }else startMatch();
+}
+function sprite(f){return `--img:url(${art+f.pic}.png);--ratio:${f.w}/${f.h};--width:${f.width}%`}
+function face(f){return `<i class="portrait" style="${sprite(f)}"></i>`}
+function button(cmd,text,cls='',disabled=false){
+ return `<button data-do="${cmd}" class="${cls}" ${disabled?'disabled':''}>${text}</button>`;
+}
+function balanceHeader(){
+ const s=state;
+ return `<div class="cash"><div class="date"><b>${s.day+1}일차</b><div class="ticks">${bills.map((_,i)=>`<i class="${i<s.day?'done':i===s.day?'hot':''}"></i>`).join('')}</div></div>
+ <div><small>남은 빚</small><b>${money(3000-s.paid)}</b></div>
+ <div class="part"><small>${s.phase==='ledger'&&s.cleared?'오늘 갚은 돈':'오늘 갚을 돈'}</small><b class="${s.phase==='ledger'&&s.cleared?'green':'due'}">${money(bills[s.day])}</b></div>
+ <div class="part"><small>보유금</small><b id="balance" class="amount">${money(s.cash)}</b></div></div>`;
+}
+function title(t,sub='',right=''){
+ return `<div class="title"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div>${right}</div>`;
+}
+function straps(){
+ const s=state,c=s.cup;
+ return `<div class="straps"><span>우승권　${c?`<b class="${c.out?'red':'gold'}">${names(c.id)} · ${c.out?'탈락':money(c.prize)}</b>`:'없음'}</span><span>${[rules[s.day],...s.powers.map(k=>perks[k][0])].join(' · ')}</span></div>`;
+}
+function board(open=false){
+ const s=state;
+ function slot(k){return s.tree[k]===undefined?'―':names(s.tree[k])}
+ function seed(i){
+  const f=s.f[i],end=s.tree[14],out=s.tree.some((id,k)=>k>=8&&brackets[k-8].some(pos=>s.tree[pos]===i)&&id!==i);
+  const text=out?'탈락':i===end?'우승':open?'×'+s.cupOdds[i].toFixed(1):`${f.hp}/${f.max}`;
+  const selected=open?draft.who:s.focus;
+  return `<button data-do="${open?'choose':'inspect'}:${i}" class="seed ${out?'out':''} ${selected===i?'chosen':''} ${s.cup?.id===i?'marked':''}" aria-pressed="${selected===i}">${face(f)}<span><strong>${f.name}</strong><small>${f.trait}</small></span><span class="price">${text}</span></button>`;
+ }
+ function wing(side){
+  return `<div class="wing ${side?'last':''}">${[side*2,side*2+1].map(n=>`<div class="pair ${s.m===n&&!open?'current':''}">${seed(n*2)}${seed(n*2+1)}</div>`).join('')}</div>`;
+ }
+ return `<div class="board paper"><div class="boardhead split"><b>제 ${s.day+1}회　/　8강 대진표</b><span class="stamp">${rules[s.day]}</span></div>
+ <div class="tree">${wing(0)}<div class="knockout"><div class="roundtag">준결승</div>
+ <div class="semis">${[8,10].map(k=>`<div class="semi"><div>${slot(k)}</div><div>${slot(k+1)}</div></div>`).join('')}</div>
+ <div class="roundtag">결승</div><div class="flex"><div class="finalist">${slot(12)}</div><div class="finalist">${slot(13)}</div></div>
+ <div class="cup">${s.tree.length===15?'우승 · '+slot(14):'우승　―'}</div></div>${wing(1)}</div></div>`;
+}
+function numbers(f){
+ return `체력 ${f.hp}/${f.max}　공격 ${f.atk+(state.day===2?3:0)}　속도 ${(f.spd/100).toFixed(2)}　방어 ${f.def}　치명타 ${f.crit}%`;
+}
+function profile(id){
+ const f=state.f[id];
+ return `<div class="profile">${face(f)}<div><h3>${f.name} <span class="sm gold">${f.trait} · ${f.description}</span></h3><p class="numbers">${numbers(f)}</p><p>${[f.form,f.hurt?'부상':'',...f.drugs.map(k=>meds[k][0])].filter(Boolean).join('　/　')}</p></div></div>`;
+}
+function stakes(cup=false){
+ const s=state,n=wager(),who=draft.who,price=who===null?0:cup?s.cupOdds[who]:s.odds[who];
+ const valid=who!==null&&n>0;
+ const name=valid?names(cup?who:s.ids[who]):'';
+ const suffix=!cup&&draft.target!==null?` · ${names(s.ids[draft.target])} 투여`:'';
+ const pending=!cup&&draft.drug>=0&&draft.target===null;
+ const tip=pending?'약을 줄 선수를 고르거나 투여를 취소하세요.':valid?`${name}　${money(n)} 베팅 · 적중 시 <b class="gold">${money(returns(n,price,cup))}</b>`:n?'위에서 레드나 블루를 선택하세요':'보유금 없음 · 관전 가능';
+ return `<div class="ticketbox"><div class="split wrap"><b>${cup?'우승권':'이번 경기'}　${money(n)}</b>
+ <div class="chipset">${[10,25,50,100].map(p=>button('stake:'+p,p===100?'전액':p+'%',p===draft.pct?'on':'',!s.cash)).join('')}</div></div>
+ <div class="action"><div><p>${tip}</p><small class="dim">${cup?'결승 종료 후 지급 · 원금 포함':`원금 포함${suffix}`}</small></div>
+ <div class="flex">${button('pass',cup?'건너뛰기':'베팅 없이 관전','',pending)}${button('confirm',cup?'우승권 구매':'베팅 확정','primary',!valid||pending)}</div></div></div>`;
+}
+function opening(){return title('오늘의 우승자를 고르세요','배당은 평소 실력 기준입니다. 사진을 눌러 오늘 컨디션을 확인하세요.')+board(true)+profile(draft.who)+stakes(true)}
+function bottle(id){const k=meds[id][1];return `<i class="vial" style="--pos:${k%4*100/3}% ${Math.floor(k/4)*50}%"></i>`}
+function stock(){
+ const s=state,shop=s.phase==='shop';
+ function offer(k,i){
+  const [name,,effect,cost]=meds[k],taken=shop&&s.bought?.includes(i),selected=!shop&&draft.items.includes(i);
+  return button((shop?'shop:':'crate:')+i,`${bottle(k)}<span><b>${name}</b><small>${effect}</small></span>${shop?`<span class="cost">${taken?'품절':money(cost)}</span>`:''}`,`item ${selected?'on':''}`,shop?taken||s.cash<cost:!selected&&draft.items.length===2);
+ }
+ const choices=shop?`<h3>특전 하나 선택 · 사흘간 유지</h3><div class="powers">${s.cards.map(k=>button('power:'+k,`<b>${perks[k][0]}</b><small>${perks[k][1]}</small>`,draft.power===k?'on':'')).join('')}</div><h3 class="shop">암시장 · 선택 구매</h3>`:'';
+ return title(shop?'중간 휴식':'약상에서 두 병 선택',shop?'8강 종료 · 준결승 진출자 4명':'한 경기 한 병 · 약효는 탈락할 때까지 유지',button('tree','대진표'))+straps()+`<div class="stock">${choices}
+ <div class="options">${(shop?s.market:s.offer).map(offer).join('')}</div><p class="notice dim">보관 중　${s.bag.map(k=>meds[k][0]).join(' · ')||'없음'}</p>
+ <div class="action"><span class="gold">${shop?draft.power?perks[draft.power][0]:'특전 미선택':draft.items.length+' / 2병'}</span>${button('ready',shop?'준결승으로':'첫 경기로','primary',shop?!draft.power:draft.items.length!==2)}</div></div>`;
+}
+function arena(fs,live){
+ return `<div class="arena ${live?'live':''}"><div class="people">${[3,5,2,1,6,7,4,0].map(n=>`<i class="fan" style="--pos:${n%4*100/3}% ${n>3?100:0}%"></i>`).join('')}</div><div class="rail"></div>
+ ${fs.map((f,i)=>`<div id="actor${i}" class="man ${i?'b':''}" style="${sprite(f)};--face:${f.face*(i?-1:1)}"></div>`).join('')}
+ ${live?'<span class="bubble"></span><span class="hit red" id="hit0"></span><span class="hit blue last" id="hit1"></span><span class="call"></span>':'<span class="vs">VS</span>'}</div>`;
+}
+function fighter(f,i){
+ const s=state,active=draft.who===i,med=draft.target===i;
+ const history=f.drugs.map((k,j)=>med&&j===f.drugs.length-1?`<span class="delta">+ ${meds[k][0]}</span>`:meds[k][0]);
+ return `<div class="fighter ${i?'blue':'red'}"><div class="split"><h3>${f.name}</h3><span class="quote">×${s.odds[i].toFixed(2)}</span></div>
+ <div class="statline"><span>체력 ${f.hp}/${f.max}</span><span>공격 ${f.atk+(s.day===2?3:0)}</span><span>속도 ${(f.spd/100).toFixed(2)}</span><span>방어 ${f.def}</span><span>치명타 ${f.crit}%</span></div>
+ <p class="trait">${f.trait} · ${f.description}</p><p class="form">${f.form}${f.hurt?' · 부상':''}</p>
+ <p class="history">${history.join(' · ')||'약효 없음'}</p>
+ <button class="bet" data-do="side:${i}" aria-pressed="${active}" ${!s.cash?'disabled':''}>${i?'블루':'레드'} ${active?'선택됨':'선택'}</button></div>`;
+}
+function rack(){
+ const s=state;
+ const med=s.bag[draft.drug];
+ return `<div class="rack"><div class="split"><b>약상　${s.bag.length}병</b><small class="dim">한 경기 한 병 · 배당 고정</small></div>
+ ${s.bag.length?`<div class="bottles">${s.bag.map((id,i)=>button('drug:'+i,bottle(id)+meds[id][0],draft.drug===i?'on':'')).join('')}</div>`:''}
+ ${med?`<div class="assign"><p class="gold">${meds[med][2]} · ${draft.target===null?'대상 선택':names(s.ids[draft.target])+' 투여 예정'}</p><div class="buttons">${button('target:0','레드',draft.target===0?'on':'red')}${button('target:1','블루',draft.target===1?'on':'blue')}${button('clear','취소')}</div></div>`:''}</div>`;
+}
+function bet(){
+ const fs=pair();
+ return title(stage(state.m),`오늘 ${state.m+1} / 7경기 · 능력치에 컨디션과 약효 반영`,button('tree','대진표'))+straps()+arena(fs,false)+`<div class="duel">${fs.map(fighter).join('')}</div>`+rack()+stakes();
+}
+function ring(){
+ const {fs,n,side,prize}=watch;
+ function score(i){const f=fs[i];return `<div class="${i?'blue':'red'}"><div class="split"><b>${f.name}</b><span id="hp${i}">${f.hp}</span></div><div class="bar"><i id="bar${i}" style="width:${100*f.hp/f.max}%"></i></div></div>`}
+ return title(stage(state.m),n?`${fs[side].name}　${money(n)} · 적중금 ${money(prize)}`:'관전')+`<div class="score">${score(0)}<b id="clock">0.0</b>${score(1)}</div>`+arena(fs,true)+
+ `<div id="lower" class="report"><div class="split"><span class="dim">20초 후 남은 체력 비율로 판정</span><div class="chipset">${[1,2,4].map(v=>button('rate:'+v,v+'배',v===rate?'on':'')).join('')}</div></div></div>`;
+}
+function pose(i,p,x=0){
+ const el=$('#actor'+i);el.style.backgroundPosition=`${p%3*50}% ${p>2?100:0}%`;el.style.translate=`${-50+x}%`;
+}
+function run(){
+ const {fs,sim:r}=watch,arenaEl=$('.arena'),call=$('.call'),bubble=$('.bubble');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let previous,t=0,index=0,resetAt=0,shoutUntil=0,criticalUntil=0,close=false;
+ tone(820,.85,.075);
+ function cheer(text){bubble.textContent=text;shoutUntil=t+16;arenaEl.classList.add('cheer')}
+ function step(now){
+  previous??=now;t+=(now-previous)*rate/100;previous=now;
+  if(t>=resetAt){
+   pose(0,0);pose(1,0);$('#hit0').textContent=$('#hit1').textContent='';
+  }
+  if(t>=shoutUntil){bubble.textContent='';arenaEl.classList.remove('cheer')}
+  if(t>=criticalUntil)call.textContent='';
+  while(index<r.events.length&&r.events[index].t<=t){
+   const e=r.events[index++],i=e.src,j=1-i;
+   if(e.damage||e.tag==='회피'){
+    if(!reduce&&e.tag!=='반사'){pose(i,2,(i?-1:1)*24);pose(j,e.damage?4:0,(i?-1:1)*8)}
+    $('#hit'+j).textContent=e.damage?'−'+e.damage:'회피';
+    tone(e.tag==='치명타'?74:110,.12,.05,'triangle');resetAt=t+3.4;
+   }
+   if(e.heal){$('#hit'+i).textContent='+'+e.heal;resetAt=t+3.4}
+   e.hp.forEach((n,k)=>{$('#hp'+k).textContent=n;$('#bar'+k).style.width=100*n/fs[k].max+'%'});
+   if(e.tag&&e.tag!=='재생'&&e.tag!=='반사'){
+    call.textContent=fs[e.tag==='회피'?j:i].name+' · '+e.tag;criticalUntil=t+10;
+    if(e.tag==='치명타')cheer('“제대로 들어갔다!”');
+    if(e.tag==='맷집')cheer('“저걸 버텨?”');
+   }
+   if(!close&&e.hp.every((n,k)=>n>0&&n<fs[k].max*.3)){close=true;cheer('“한 대만 더!”')}
+  }
+  $('#clock').textContent=(Math.min(t,r.end)/10).toFixed(1);
+  if(t<r.end+6){frame=requestAnimationFrame(step);return}
+  for(const i of [0,1]){pose(i,r.hp[i]?0:5);$('#hit'+i).textContent=''}
+  call.textContent=`${fs[r.winner].name}　${r.decision?'판정승':'KO'}`;
+  cheer(state.odds[r.winner]>=2.15?'“이걸 뒤집네!”':`“${fs[r.winner].name}! ${fs[r.winner].name}!”`);
+  settle();
+ }
+ frame=requestAnimationFrame(step);
+}
+function result(){
+ const s=state,r=s.last,f=s.f[r.win],last=s.m===7;
+ const text=watch.n?(r.success?'적중':'실패'):'관전';
+ return `<div class="split"><h2 class="${r.net<0?'red':'green'}">${text}　${signed(r.net)}</h2>${button('tree','대진표')}</div>
+ <div class="line"><span>${last?'오늘의 우승':'다음 라운드'} · ${f.name}</span><b>${last?'우승 확정':`${f.hurt?'부상 · ':''}체력 ${r.left} → ${f.hp}/${f.max}`}</b></div>
+ ${f.drugs.length?`<div class="line"><span>남은 약효</span><span class="gold">${f.drugs.map(k=>meds[k][0]).join(' · ')}</span></div>`:''}
+ ${s.cup?`<div class="line"><span>우승권 · ${names(s.cup.id)}</span><b class="${s.cup.out?'red':'gold'}">${s.cup.out?'탈락':r.bonus?'적중 +'+money(r.bonus):'생존 · '+money(s.cup.prize)}</b></div>`:''}
+ <div class="action"><span>보유금　${money(s.cash)}</span>${button('advance',last?'오늘 정산':!s.cash&&(!s.cup||s.cup.out)&&!s.powers.includes('stand')?'정산':s.m===4?'중간 휴식':stage(s.m)+' 준비','primary')}</div>`;
+}
+function ledger(){
+ const s=state,end=!s.cleared||s.day===2;
+ const text=s.cleared?(end?'빚 청산':'오늘 상환 완료'):s.bankrupt?'파산':'상환 실패';
+ return `<div class="end"><span class="gold">${s.day+1}일차　/　${s.m}경기 종료</span><h2 class="${s.cleared?'green':'red'}">${text}</h2>
+ <p>${s.cleared?(end?'남은 돈 '+money(s.cash):'내일 갚을 돈 '+money(bills[s.day+1])):'부족한 돈 '+money(bills[s.day]-s.cash)}</p></div>
+ <div class="paper wrapup"><div class="ledger"><div class="split"><b>상환 장부</b><span class="stamp">${text}</span></div>
+ ${s.results.map((r,i)=>`<div class="line"><span>${i+1}일차　우승 ${r.name}</span><span>마감 ${money(r.before)}　상환 ${money(r.paid)}</span></div>`).join('')}
+ ${s.bankrupt?'<div class="line">남은 판돈과 유효한 우승권이 없습니다.</div>':''}
+ <div class="line"><span>누적 단판 적중</span><span>${s.hits} / ${s.bets}</span></div>
+ <div class="line"><b>남은 빚</b><b>${money(3000-s.paid)}</b></div></div></div>
+ <div class="report split"><span class="dim">${end?'사흘간의 베팅':`보관 약 ${s.bag.length}병 · 특전 ${s.powers.length}개 유지`}</span>${button(end?'again':'tomorrow',end?'다시 시작':'다음 날','primary')}</div>`;
+}
+function screen(phase,scroll=true){
+ state.phase=phase;
+ app.innerHTML=balanceHeader()+({opening,crate:stock,shop:stock,bet,ring,ledger})[phase]();
+ if(scroll&&app.getBoundingClientRect().top<0)app.scrollIntoView({block:'start'});
+}
+function pop(kind){
+ const s=state;
+ const info=`<div class="guide"><h3>빚 ◎3,000</h3><p>1일차 ◎80, 2일차 ◎420, 마지막 날 ◎2,500을 갚습니다. 대회가 끝날 때 돈이 모자라면 실패합니다.</p>
+ <h3>우승권과 단판</h3><p>우승권은 오늘 7경기가 끝난 뒤 정산합니다. 단판은 경기마다 정산하고 둘 다 건너뛸 수 있습니다. 배당은 원금 포함이며 당일 컨디션·부상·약효는 반영하지 않습니다.</p>
+ <h3>약상</h3><p>약을 누르고 레드나 블루를 고르세요. 베팅 여부와 관계없이 경기 시작 시 한 병을 사용합니다. 배당은 투여 전에 고정됩니다. 남은 약은 내일도 쓸 수 있습니다.</p>
+ <h3>대회</h3><p>약효는 해당 대회 끝까지 유지됩니다. 승자는 잃은 체력의 ${s.day===1?35:60}%를 회복합니다. 남은 체력이 25% 미만이면 최대 체력이 10% 줄어듭니다.</p>
+ <h3>전투</h3><p>속도는 초당 공격 횟수입니다. 일반 타격은 피해량 ±10%, 치명타는 1.75배입니다. 20초 후 남은 체력 비율로 판정합니다. 같으면 추첨합니다.</p>
+ ${s.powers.map(k=>`<p>${perks[k].join(' · ')}</p>`).join('')}</div>`;
+ modal.innerHTML=title(kind==='tree'?'오늘의 대진':kind==='reset'?'새 판 시작':'규칙','',button('close','닫기'))+
+ (kind==='tree'?board()+`<div id="detail">${profile(s.focus)}</div>`:kind==='reset'?`<div class="guide"><p>이번 판을 그만두고 첫날부터 다시 시작할까요?</p>${button('again','다시 시작','primary')}</div>`:info);
+ modal.showModal();modal.scrollTop=0;
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button[data-do]');if(!el||el.disabled)return;
+ const [key,arg]=el.dataset.do.split(':'),i=Number(arg),s=state;
+ if(key==='sound'){
+  ac??=new AudioContext();ac.resume();sound=!sound;el.textContent=sound?'소리 켬':'소리 끔';tone(500);return;
+ }
+ tone(280,.055,.014);
+ if(['tree','rules','reset'].includes(key)){pop(key);return}
+ if(key==='close'){modal.close();return}
+ if(key==='inspect'){
+  s.focus=i;const old=modal.querySelector('.chosen');old.classList.remove('chosen');old.setAttribute('aria-pressed',false);el.classList.add('chosen');el.setAttribute('aria-pressed',true);
+  $('#detail').innerHTML=profile(i);return;
+ }
+ if(key==='again'){modal.close();newSeason();return}
+ if(key==='tomorrow'){s.day++;s.bought=[];morning();return}
+ if(key==='advance'){advance();return}
+ if(key==='rate'){
+  rate=i;document.querySelectorAll('[data-do^="rate:"]').forEach(b=>b.classList.toggle('on',b===el));return;
+ }
+ if(key==='pass'||key==='confirm'){
+  if(s.phase==='opening')buyCup(key==='pass');else lock(key==='pass');return;
+ }
+ if(key==='ready'){
+  if(s.phase==='crate')s.bag.push(...draft.items.map(j=>s.offer[j]));
+  else{s.powers.push(draft.power);if(draft.power==='lab')s.bag.push(pick(Object.keys(meds)))}
+  startMatch();return;
+ }
+ if(key==='choose'||key==='side')draft.who=i;
+ if(key==='stake')draft.pct=i;
+ if(key==='crate'){
+  if(draft.items.includes(i))draft.items=draft.items.filter(j=>j!==i);else draft.items.push(i);
+ }
+ if(key==='power')draft.power=arg;
+ if(key==='shop'){
+  const drug=s.market[i];s.bought??=[];s.bought.push(i);s.cash-=meds[drug][3];s.bag.push(drug);
+ }
+ if(key==='drug'||key==='clear'){draft.drug=key==='clear'||draft.drug===i?-1:i;draft.target=null}
+ if(key==='target')draft.target=draft.target===i?null:i;
+ screen(s.phase,false);
+ document.querySelector(`[data-do="${el.dataset.do}"]`)?.focus({preventScroll:true});
+});
+newSeason();
+</script>
+</body>
+</html>
