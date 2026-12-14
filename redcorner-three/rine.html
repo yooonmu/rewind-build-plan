@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED CORNER · 리네</title>
+<style>
+@font-face{font-family:G;src:url(./Galmuri11.woff2)}
+@font-face{font-family:G;src:url(./Galmuri11-Bold.woff2);font-weight:700}
+:root{color-scheme:dark;--coal:#100e0b;--cream:#ece0c2;--fade:#c5b698;--line:#634d35;--red:#ff7357;--gold:#f2c14e;--gap:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--coal);color:var(--cream);font:16px/1.5 G,monospace;word-break:keep-all}
+main{width:min(100% - 40px,880px);margin:0 auto;padding:28px 0 60px}
+header,figcaption,nav{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,figure{margin:0}
+h1{font:italic 1000 24px/1 Arial,sans-serif;color:var(--red);letter-spacing:-1.4px}
+h1 span{margin-left:14px;color:var(--cream);font:700 22px G,monospace;letter-spacing:0}
+header small{color:var(--fade)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin:18px 0}
+figcaption{padding-bottom:10px;font-weight:bold}
+figcaption small{color:var(--gold);font-size:13px;font-weight:400}
+canvas{display:block;width:100%;background:#30201f}
+.pair.full{max-width:560px;margin-inline:auto}
+nav{gap:6px;margin-top:18px}
+button,summary{font:inherit;color:inherit;cursor:pointer;min-height:46px}
+button{flex:1;background:transparent;border:1px solid var(--line);padding:6px 0}
+button:hover{border-color:var(--cream)}
+button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:var(--coal);font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details{border-block:1px solid var(--line);margin-top:24px}
+summary{padding:12px 0;color:var(--fade)}
+summary:hover{color:var(--cream)}
+details img{width:100%;height:auto;display:block}
+details figure{margin:10px 0 28px}
+@media(max-width:620px){
+ :root{--gap:6px}
+ main{width:calc(100% - 24px);padding-top:18px}
+ h1{font-size:18px}h1 span{font-size:18px;margin-left:8px}
+ body{font-size:14px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr)}
+ button:first-child{grid-row:span 2;height:100%}
+ figcaption{font-size:13px}figcaption small{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>RED CORNER<span>리네</span></h1><small>주인공 시안</small></header>
+<nav aria-label="비교할 모습">
+ <button>전신</button><button>경계</button><button>미소</button><button>웃음</button><button>분노</button><button>울먹임</button><button>사자 변이</button>
+</nav>
+<div class="pair" aria-live="polite">
+ <figure><figcaption>일본 미소녀풍</figcaption><canvas role="img"></canvas></figure>
+ <figure><figcaption>기존 그림체</figcaption><canvas role="img"></canvas></figure>
+</div>
+<details>
+ <summary>전신과 표정 전체 보기</summary>
+ <figure><figcaption>일본 미소녀풍</figcaption><img width="1536" height="1024" src="rine-jrpg.png" alt="리네의 전투 자세와 표정 다섯 가지, 사자 변이"></figure>
+ <figure><figcaption>기존 그림체</figcaption><img width="1536" height="1024" src="portrait-study.png" alt="기존 리네의 전투 자세와 표정 다섯 가지, 사자 변이"></figure>
+</details>
+</main>
+<script>
+const frames=[
+ [[0,438,1024],[421,371,446],[792,351,446],[1143,393,446],[420,366,889],[786,350,889],[1136,400,889]],
+ [[0,438,1024],[452,354,446],[806,356,446],[1162,374,446],[451,364,885],[815,348,885],[1163,373,885]]
+];
+const buttons=[...document.querySelectorAll('button')];
+const sources=document.querySelectorAll('details img');
+let current=2;
+function show(index){
+ current=index;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ document.querySelector('.pair').classList.toggle('full',index===0);
+ document.querySelectorAll('canvas').forEach((canvas,i)=>{
+  const [x,width,bottom]=frames[i][index];
+  const height=index?Math.round(width*1.09):1024;
+  canvas.width=width;
+  canvas.height=height;
+  canvas.setAttribute('aria-label',canvas.previousElementSibling.textContent+' 리네 · '+buttons[index].textContent);
+  if(sources[i].naturalWidth)canvas.getContext('2d').drawImage(sources[i],x,bottom-height,width,height,0,0,width,height);
+ });
+}
+sources.forEach(img=>img.onload=()=>show(current));
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+show(2);
+</script>
+</body>
+</html>
