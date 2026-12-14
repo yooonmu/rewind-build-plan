@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED CORNER · 유나와 루미</title>
+<style>
+@font-face{font-family:G;src:url(../Galmuri11.woff2)}
+@font-face{font-family:G;src:url(../Galmuri11-Bold.woff2);font-weight:bold}
+:root{color-scheme:dark;--bg:#100e0b;--cream:#ece0c2;--fade:#c5b698;--gold:#f2c14e;--line:#634d35;--red:#ff7357;--gap:12px}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--cream);margin:0;font:16px/1.5 G,monospace;word-break:keep-all}
+main{width:min(1120px,100% - 32px);margin:auto;padding:18px 0 32px}
+header,nav,.pair,.controls,.switch{display:flex;align-items:center;gap:var(--gap)}
+header,nav{justify-content:space-between}
+h1{margin:0;font:bold 18px G,monospace}
+h1 span{font:italic 1000 22px Arial,sans-serif;color:var(--red);letter-spacing:-1px;margin-right:14px}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+small{color:var(--fade)}
+nav{margin:16px 0}
+button{font:inherit;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;min-height:46px;min-width:0;padding:6px 12px}
+button:hover{border-color:var(--cream)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--cream);color:var(--bg);font-weight:bold;border-color:var(--cream)}
+.switch{gap:5px}
+nav .switch{flex:1;max-width:340px}
+nav .switch button,.controls button{flex:1}
+.pair{margin-bottom:14px;align-items:flex-start}
+figure{flex:1;min-width:0;margin:0}
+figcaption{font-weight:bold;padding:0 0 6px;color:var(--cream)}
+figcaption small{margin-left:10px;font-weight:400}
+.portrait{display:block;width:100%;padding:0;border:0;background:#211811;overflow:hidden}
+.portrait img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;object-position:50% 40%}
+.pair.wide .portrait img{aspect-ratio:16/9}
+.portrait:hover{outline:1px solid var(--gold)}
+.controls{padding:12px 0;border-block:1px solid var(--line)}
+.controls .switch{flex:1}
+.controls+.controls{border-top:0}
+.controls small{min-width:60px}
+dialog{background:var(--bg);border:0;width:min(1280px,100%);max-width:none;color:var(--cream);padding:12px}
+dialog::backdrop{background:#090604ef}
+dialog img{width:100%;display:block}
+dialog header{border:none;padding-bottom:8px}
+@media(max-width:760px){
+ :root{--gap:6px}
+ body{font-size:14px}main{width:calc(100% - 16px);padding-top:14px}
+ h1{font-size:14px}h1 span{font-size:16px;margin-right:7px}
+ button{padding:4px 2px;font-size:14px}
+ .portrait img{aspect-ratio:0.78}
+ .pair.wide{display:grid;gap:10px}
+ nav{margin:10px 0}
+ .switch{gap:3px}
+ .controls small{min-width:36px}
+ figcaption small{margin-left:6px;font-size:12px}
+ dialog button{padding-inline:12px}
+ dialog img{aspect-ratio:1.06;object-fit:cover}
+ dialog.wide img{aspect-ratio:16/9}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span>RED CORNER</span>유나와 루미</h1><small>Godot 촬영 시안</small></header>
+<nav aria-label="비교">
+ <div class="switch" id="version" role="group" aria-label="보정"><button>조정 후</button><button>기존</button></div>
+ <div class="switch" id="view" role="group" aria-label="시점"><button>얼굴</button><button>테이블</button></div>
+</nav>
+<div class="pair" aria-live="polite">
+ <figure><figcaption>유나<small></small></figcaption><button class="portrait" aria-label="유나 확대"><img alt="유나" src="close-yuna-0.webp"></button></figure>
+ <figure><figcaption>루미<small></small></figcaption><button class="portrait" aria-label="루미 확대"><img alt="루미" src="close-lumi-0.webp"></button></figure>
+</div>
+<div class="controls"><small>표정</small><div class="switch" id="face" role="group" aria-label="표정">
+ <button>기본</button><button>기쁨</button><button>슬픔</button><button>분노</button><button>공포</button>
+</div></div>
+<div class="controls"><small>머리</small><div class="switch" id="hair" role="group" aria-label="머리색">
+ <button>흑갈색 · 은백색</button><button>연보라 · 밀색</button>
+</div></div>
+<p><small>사진을 누르면 확대됩니다. 두 번째 머리색은 기본 표정만 볼 수 있어요.</small></p>
+</main>
+<dialog aria-labelledby="detail"><header><b id="detail"></b><button>닫기</button></header><img alt="확대 화면"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const mode={version:0,view:0,face:0,hair:0};
+const names=[['yuna','유나','흑갈색','연보라'],['lumi','루미','은백색','밀색']];
+const modal=$('dialog');
+function display(){
+ for(const [id,value] of Object.entries(mode)){
+  [...$('#'+id).children].forEach((button,i)=>button.setAttribute('aria-pressed',value===i));
+ }
+ $('.pair').classList.toggle('wide',!!mode.view);
+ document.querySelectorAll('figure').forEach((el,i)=>{
+  const char=names[i],img=el.querySelector('img');
+  el.querySelector('small').textContent=char[2+mode.hair];
+  img.alt=[char[1],$('#face').children[mode.face].textContent,$('#version').children[mode.version].textContent,$('#view').children[mode.view].textContent].join(' · ');
+  img.src=(mode.version?'../casting/':'')+(mode.view?'table':'close')+'-'+char[0]+'-'+(mode.hair?5:mode.face)+'.webp';
+ });
+}
+for(const id of Object.keys(mode)){
+ [...$('#'+id).children].forEach((b,i)=>b.onclick=()=>{
+  mode[id]=i;
+  if(id==='hair')mode.face=0;
+  if(id==='face')mode.hair=0;
+  display();
+ });
+}
+document.querySelectorAll('.portrait').forEach(b=>b.onclick=()=>{
+ const img=b.querySelector('img');
+ $('#detail').textContent=img.alt;
+ modal.classList.toggle('wide',!!mode.view);
+ modal.querySelector('img').src=img.src;
+ modal.showModal();
+});
+modal.querySelector('button').onclick=()=>modal.close();
+display();
+</script>
+</body>
+</html>
