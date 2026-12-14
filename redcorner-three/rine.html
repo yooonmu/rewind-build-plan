@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RED CORNER · 리네</title>
+<title>RED CORNER · 주인공 후보</title>
+<link rel="preload" as="image" href="heroine-pixels.png">
 <style>
 @font-face{font-family:G;src:url(./Galmuri11.woff2)}
 @font-face{font-family:G;src:url(./Galmuri11-Bold.woff2);font-weight:700}
@@ -19,7 +20,6 @@ h1 span{margin-left:14px;color:var(--cream);font:700 22px G,monospace;letter-spa
 header small{color:var(--fade)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin:18px 0}
 figcaption{padding-bottom:10px;font-weight:bold}
-figcaption small{color:var(--gold);font-size:13px;font-weight:400}
 canvas{display:block;width:100%;background:#30201f}
 .pair.full{max-width:560px;margin-inline:auto}
 nav{gap:6px;margin-top:18px}
@@ -33,20 +33,61 @@ summary{padding:12px 0;color:var(--fade)}
 summary:hover{color:var(--cream)}
 details img{width:100%;height:auto;display:block}
 details figure{margin:10px 0 28px}
+.modes{display:flex;align-items:center;gap:6px;margin:18px 0}
+.modes p{margin:0 auto 0 0;color:var(--fade);font-size:14px}
+.modes button{flex:0 0 auto;padding:0 16px}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px var(--gap)}
+.cast button{padding:0;text-align:left;border:none}
+.cast button:hover .art,.cast button:focus-visible .art{outline:3px solid var(--gold);outline-offset:-3px}
+.art{display:block;aspect-ratio:1;background-image:url(heroine-cast.png);background-size:300% 200%;background-position:var(--pos);background-repeat:no-repeat}
+.pixels .art,.art.pixel{background-image:url(heroine-pixels.png);image-rendering:pixelated}
+.cast b{display:block;padding-top:7px;font-weight:400}
+.cast em{color:var(--gold);font-style:normal;margin-right:10px}
+dialog{background:var(--coal);border:1px solid var(--line);padding:18px;color:var(--cream);width:min(940px,96%);max-width:none}
+dialog::backdrop{background:#080605df}
+.close,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.close button{flex:0 0 auto;padding-inline:16px}
+.switch button{max-width:132px}
+.switch span{color:var(--fade)}
+.original{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
+.original h2{font-size:18px;margin:0}
+.original details{margin-top:20px}
 @media(max-width:620px){
  :root{--gap:6px}
  main{width:calc(100% - 24px);padding-top:18px}
  h1{font-size:18px}h1 span{font-size:18px;margin-left:8px}
  body{font-size:14px}
  nav{display:grid;grid-template-columns:repeat(4,1fr)}
- button:first-child{grid-row:span 2;height:100%}
- figcaption{font-size:13px}figcaption small{font-size:12px}
+ nav button:first-child{grid-row:span 2;height:100%}
+ figcaption{font-size:13px}
+ .modes{flex-wrap:wrap;margin:14px 0}
+ .modes p{width:100%;font-size:13px;margin:0 0 5px}
+ .modes button{flex:1;padding:0}
+ .cast{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+ dialog{padding:10px}
+ .switch button{max-width:100px}
+ .original h2{font-size:16px}
 }
 </style>
 </head>
 <body>
 <main>
-<header><h1>RED CORNER<span>리네</span></h1><small>주인공 시안</small></header>
+<header><h1>RED CORNER<span>주인공 후보</span></h1></header>
+<div class="modes">
+ <p>얼굴을 누르면 두 그림체를 나란히 볼 수 있어요.</p>
+ <button aria-pressed="true">일러스트</button><button aria-pressed="false">전투 픽셀</button>
+</div>
+<section aria-label="주인공 후보" class="cast"></section>
+<dialog aria-labelledby="who">
+ <div class="close"><strong id="who"></strong><button onclick="viewer.close()">닫기</button></div>
+ <div class="pair">
+  <figure><figcaption>일러스트</figcaption><span class="art" role="img"></span></figure>
+  <figure><figcaption>전투 픽셀</figcaption><span class="art pixel" role="img"></span></figure>
+ </div>
+ <div class="switch"><button onclick="view(selected-1)">이전</button><span aria-live="polite"></span><button onclick="view(selected+1)">다음</button></div>
+</dialog>
+<section class="original">
+<h2>리네 · 그림체와 표정 비교</h2>
 <nav aria-label="비교할 모습">
  <button>전신</button><button>경계</button><button>미소</button><button>웃음</button><button>분노</button><button>울먹임</button><button>사자 변이</button>
 </nav>
@@ -59,19 +100,56 @@ details figure{margin:10px 0 28px}
  <figure><figcaption>일본 미소녀풍</figcaption><img width="1536" height="1024" src="rine-jrpg.png" alt="리네의 전투 자세와 표정 다섯 가지, 사자 변이"></figure>
  <figure><figcaption>기존 그림체</figcaption><img width="1536" height="1024" src="portrait-study.png" alt="기존 리네의 전투 자세와 표정 다섯 가지, 사자 변이"></figure>
 </details>
+</section>
 </main>
 <script>
+const cast=document.querySelector('.cast'),viewer=document.querySelector('dialog');
+const candidates=[
+ ['에델','은발과 보랏빛 눈, 한쪽으로 묶은 붉은 리본'],
+ ['마리','검은 일자 앞머리와 눈 밑의 점'],
+ ['루카','붉은 곱슬머리, 주근깨와 머리띠'],
+ ['넬','짧은 금발과 푸른 눈, 흰색 블라우스'],
+ ['이브','흰 머리칼 한 줄이 섞인 짧은 흑발과 금빛 눈'],
+ ['로제','한쪽 눈을 붕대로 가린 장밋빛 양 갈래 머리']
+];
+const position=i=>`${i%3*50}% ${Math.floor(i/3)*100}%`;
+let selected=0;
+candidates.forEach(([name,description],i)=>{
+ const b=document.createElement('button');
+ b.style.setProperty('--pos',position(i));
+ b.innerHTML=`<span class="art" role="img" aria-label="${description}"></span><b><em>${'ABCDEF'[i]}</em>${name}</b>`;
+ b.onclick=()=>view(i);
+ cast.append(b);
+});
+const modes=[...document.querySelectorAll('.modes button')];
+modes.forEach((button,i)=>button.onclick=()=>{
+ cast.classList.toggle('pixels',i===1);
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+});
+function view(i){
+ selected=(i+candidates.length)%candidates.length;
+ const [name,description]=candidates[selected];
+ viewer.style.setProperty('--pos',position(selected));
+ viewer.querySelector('#who').textContent='ABCDEF'[selected]+'　'+name;
+ viewer.querySelectorAll('.art').forEach(el=>el.setAttribute('aria-label',description));
+ viewer.querySelector('.switch span').textContent=`${selected+1} / ${candidates.length}`;
+ if(!viewer.open)viewer.showModal();
+}
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft')view(selected-1);
+ if(e.key==='ArrowRight')view(selected+1);
+};
 const frames=[
  [[0,438,1024],[421,371,446],[792,351,446],[1143,393,446],[420,366,889],[786,350,889],[1136,400,889]],
  [[0,438,1024],[452,354,446],[806,356,446],[1162,374,446],[451,364,885],[815,348,885],[1163,373,885]]
 ];
-const buttons=[...document.querySelectorAll('button')];
+const buttons=[...document.querySelectorAll('nav button')];
 const sources=document.querySelectorAll('details img');
 let current=2;
 function show(index){
  current=index;
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
- document.querySelector('.pair').classList.toggle('full',index===0);
+ document.querySelector('.original .pair').classList.toggle('full',index===0);
  document.querySelectorAll('canvas').forEach((canvas,i)=>{
   const [x,width,bottom]=frames[i][index];
   const height=index?Math.round(width*1.09):1024;
