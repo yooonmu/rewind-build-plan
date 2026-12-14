@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RED CORNER · 주인공 후보</title>
-<link rel="preload" as="image" href="heroine-pixels.png">
+<title>RED CORNER · 넬의 여섯 얼굴</title>
+<link rel="preload" as="image" href="./after-pact.png">
 <style>
 @font-face{font-family:G;src:url(./Galmuri11.woff2)}
 @font-face{font-family:G;src:url(./Galmuri11-Bold.woff2);font-weight:700}
@@ -17,7 +17,7 @@ header{border-bottom:1px solid var(--line);padding-bottom:14px}
 h1,figure{margin:0}
 h1{font:italic 1000 24px/1 Arial,sans-serif;color:var(--red);letter-spacing:-1.4px}
 h1 span{margin-left:14px;color:var(--cream);font:700 22px G,monospace;letter-spacing:0}
-header small{color:var(--fade)}
+header button{flex:none;color:var(--fade);font-size:14px;border:0;padding:0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin:18px 0}
 figcaption{padding-bottom:10px;font-weight:bold}
 canvas{display:block;width:100%;background:#30201f}
@@ -39,8 +39,11 @@ details figure{margin:10px 0 28px}
 .cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px var(--gap)}
 .cast button{padding:0;text-align:left;border:none}
 .cast button:hover .art,.cast button:focus-visible .art{outline:3px solid var(--gold);outline-offset:-3px}
-.art{display:block;aspect-ratio:1;background-image:url(heroine-cast.png);background-size:300% 200%;background-position:var(--pos);background-repeat:no-repeat}
-.pixels .art,.art.pixel{background-image:url(heroine-pixels.png);image-rendering:pixelated}
+body{--first:url(./first-days.png);--second:url(./after-pact.png)}
+body.earlier{--first:url(heroine-cast.png);--second:url(heroine-pixels.png)}
+.art{display:block;aspect-ratio:1;background-image:var(--first);background-size:300% 200%;background-position:var(--pos);background-repeat:no-repeat}
+.alternate .art,.art.second{background-image:var(--second)}
+.earlier .alternate .art,.earlier .art.second{image-rendering:pixelated}
 .cast b{display:block;padding-top:7px;font-weight:400}
 .cast em{color:var(--gold);font-style:normal;margin-right:10px}
 dialog{background:var(--coal);border:1px solid var(--line);padding:18px;color:var(--cream);width:min(940px,96%);max-width:none}
@@ -56,6 +59,7 @@ dialog::backdrop{background:#080605df}
  :root{--gap:6px}
  main{width:calc(100% - 24px);padding-top:18px}
  h1{font-size:18px}h1 span{font-size:18px;margin-left:8px}
+ header button{font-size:12px}
  body{font-size:14px}
  nav{display:grid;grid-template-columns:repeat(4,1fr)}
  nav button:first-child{grid-row:span 2;height:100%}
@@ -72,21 +76,21 @@ dialog::backdrop{background:#080605df}
 </head>
 <body>
 <main>
-<header><h1>RED CORNER<span>주인공 후보</span></h1></header>
+<header><h1>RED CORNER<span>넬</span></h1><button id="collection">이전 후보 보기</button></header>
 <div class="modes">
- <p>얼굴을 누르면 두 그림체를 나란히 볼 수 있어요.</p>
- <button aria-pressed="true">일러스트</button><button aria-pressed="false">전투 픽셀</button>
+ <p>얼굴을 누르면 변이 전후를 나란히 볼 수 있어요.</p>
+ <button aria-pressed="true">첫 만남</button><button aria-pressed="false">변이 후</button>
 </div>
 <section aria-label="주인공 후보" class="cast"></section>
 <dialog aria-labelledby="who">
  <div class="close"><strong id="who"></strong><button onclick="viewer.close()">닫기</button></div>
  <div class="pair">
-  <figure><figcaption>일러스트</figcaption><span class="art" role="img"></span></figure>
-  <figure><figcaption>전투 픽셀</figcaption><span class="art pixel" role="img"></span></figure>
+  <figure><figcaption>첫 만남</figcaption><span class="art" role="img"></span></figure>
+  <figure><figcaption>변이 후</figcaption><span class="art second" role="img"></span></figure>
  </div>
  <div class="switch"><button onclick="view(selected-1)">이전</button><span aria-live="polite"></span><button onclick="view(selected+1)">다음</button></div>
 </dialog>
-<section class="original">
+<section class="original" hidden>
 <h2>리네 · 그림체와 표정 비교</h2>
 <nav aria-label="비교할 모습">
  <button>전신</button><button>경계</button><button>미소</button><button>웃음</button><button>분노</button><button>울먹임</button><button>사자 변이</button>
@@ -104,7 +108,15 @@ dialog::backdrop{background:#080605df}
 </main>
 <script>
 const cast=document.querySelector('.cast'),viewer=document.querySelector('dialog');
-const candidates=[
+const nell=[
+ ['들꽃','금발 단발에 흰 꽃을 꽂고 수줍게 미소 짓는 넬','한쪽 푸른 눈과 흰 꽃을 간직한 사자'],
+ ['빨간 리본','갈색 긴 머리에 리본을 달고 고개를 갸웃한 넬','이마에 눈이 더 생기고 날개가 돋은 나방'],
+ ['앞니','붉은 양갈래 머리에 앞니가 벌어진 채 웃는 넬','눈을 꼭 감고 웃는 얼굴이 새겨진 나무'],
+ ['파란 구슬','은발을 땋고 입을 삐죽 내민 넬','진주빛 비늘과 반투명 지느러미가 돋은 물고기'],
+ ['별핀','밤색 숏컷에 별핀을 꽂고 씩 웃는 넬','별핀과 한쪽으로 올라간 입꼬리가 남은 도마뱀'],
+ ['토끼 단추','장밋빛으로 땋은 머리에 눈물이 맺힌 넬','한쪽 눈에서 커다란 장미가 피어난 얼굴']
+];
+const earlier=[
  ['에델','은발과 보랏빛 눈, 한쪽으로 묶은 붉은 리본'],
  ['마리','검은 일자 앞머리와 눈 밑의 점'],
  ['루카','붉은 곱슬머리, 주근깨와 머리띠'],
@@ -113,25 +125,41 @@ const candidates=[
  ['로제','한쪽 눈을 붕대로 가린 장밋빛 양 갈래 머리']
 ];
 const position=i=>`${i%3*50}% ${Math.floor(i/3)*100}%`;
-let selected=0;
-candidates.forEach(([name,description],i)=>{
- const b=document.createElement('button');
- b.style.setProperty('--pos',position(i));
- b.innerHTML=`<span class="art" role="img" aria-label="${description}"></span><b><em>${'ABCDEF'[i]}</em>${name}</b>`;
- b.onclick=()=>view(i);
- cast.append(b);
-});
+let selected=0,candidates=nell;
 const modes=[...document.querySelectorAll('.modes button')];
-modes.forEach((button,i)=>button.onclick=()=>{
- cast.classList.toggle('pixels',i===1);
+function displayMode(i){
+ cast.classList.toggle('alternate',i===1);
  modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-});
+ cast.querySelectorAll('.art').forEach((el,k)=>el.setAttribute('aria-label',candidates[k][1+i]||candidates[k][1]));
+}
+modes.forEach((button,i)=>button.onclick=()=>displayMode(i));
+function collection(old){
+ candidates=old?earlier:nell;
+ document.body.classList.toggle('earlier',old);
+ document.querySelector('h1 span').textContent=old?'주인공 후보':'넬';
+ document.querySelector('#collection').textContent=old?'넬 다시 보기':'이전 후보 보기';
+ document.querySelector('.original').hidden=!old;
+ document.querySelector('.modes p').textContent=old?'얼굴을 누르면 두 그림체를 나란히 볼 수 있어요.':'얼굴을 누르면 변이 전후를 나란히 볼 수 있어요.';
+ const labels=old?['일러스트','전투 픽셀']:['첫 만남','변이 후'];
+ viewer.querySelectorAll('figcaption').forEach((el,i)=>el.textContent=modes[i].textContent=labels[i]);
+ cast.replaceChildren();
+ candidates.forEach(([name],i)=>{
+  const b=document.createElement('button');
+  b.style.setProperty('--pos',position(i));
+  b.innerHTML=`<span class="art" role="img"></span><b><em>${'ABCDEF'[i]}</em>${name}</b>`;
+  b.onclick=()=>view(i);
+  cast.append(b);
+ });
+ displayMode(0);
+}
+document.querySelector('#collection').onclick=()=>collection(candidates===nell);
+collection(false);
 function view(i){
  selected=(i+candidates.length)%candidates.length;
- const [name,description]=candidates[selected];
+ const [name,description,after]=candidates[selected];
  viewer.style.setProperty('--pos',position(selected));
  viewer.querySelector('#who').textContent='ABCDEF'[selected]+'　'+name;
- viewer.querySelectorAll('.art').forEach(el=>el.setAttribute('aria-label',description));
+ viewer.querySelectorAll('.art').forEach((el,k)=>el.setAttribute('aria-label',k&&after?after:description));
  viewer.querySelector('.switch span').textContent=`${selected+1} / ${candidates.length}`;
  if(!viewer.open)viewer.showModal();
 }
