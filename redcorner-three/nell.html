@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED CORNER · 맞은편의 넬</title>
+<style>
+@font-face{font-family:G;src:url(./Galmuri11.woff2)}
+@font-face{font-family:G;font-weight:bold;src:url(./Galmuri11-Bold.woff2)}
+:root{color-scheme:dark;--coal:#100e0b;--cream:#ece0c2;--fade:#c5b698;--line:#634d35;--red:#ff7357;--gap:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--coal);color:var(--cream);font:16px/1.5 G,monospace}
+main{width:min(1280px,100% - 32px);margin:auto;padding:18px 0 40px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:var(--gap)}
+header{padding:0 0 16px;border-bottom:1px solid var(--line)}
+h1{font:bold 19px G,monospace;margin:0}
+h1 span{color:var(--red);font:italic 1000 23px Arial,sans-serif;letter-spacing:-1.5px;margin-right:14px}
+small,figcaption{font-size:14px;color:var(--fade)}
+nav{position:sticky;top:0;background:var(--coal);padding:var(--gap) 0;z-index:1}
+button{min-height:46px;background:none;border:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;flex:1}
+button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:var(--coal);font-weight:bold}
+button:hover{border-color:var(--cream)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+figure{margin:0 0 20px}
+img{width:100%;height:auto;display:block}
+img[hidden]{display:none}
+figcaption{padding-top:8px}
+@media(max-width:560px){
+ :root{--gap:9px}
+ main{width:calc(100% - 16px);padding-top:14px}
+ header{padding:0 4px 12px}
+ h1{font-size:14px}h1 span{font-size:17px;margin-right:8px}
+ small,figcaption{font-size:12px}
+ button{font-size:14px}
+ .close img{aspect-ratio:1;object-fit:cover}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span>RED CORNER</span>맞은편의 넬</h1><small>Godot 촬영 시안</small></header>
+<nav aria-label="넬의 모습">
+ <button aria-pressed="true">첫 만남</button>
+ <button aria-pressed="false">변이 후</button>
+</nav>
+<section aria-live="polite">
+ <figure>
+  <img width="1280" height="720" src="table-nell.png" alt="준비 테이블 맞은편에 앉은 금발의 넬">
+  <img width="1280" height="720" src="table-changed.png" alt="같은 자리에 기울어진 채 앉은 변이 후의 넬" hidden>
+  <figcaption>준비 테이블 · 기존 게임 시점</figcaption>
+ </figure>
+ <figure class="close">
+  <img width="1280" height="720" src="close-nell.png" alt="흰 꽃을 꽂고 살짝 웃는 넬">
+  <img width="1280" height="720" src="close-changed.png" alt="작은 눈의 높이가 어긋나고 표정이 사라진 얼굴에 남은 흰 꽃" hidden>
+  <figcaption>클로즈업 · 촬영용 시점</figcaption>
+ </figure>
+</section>
+</main>
+<script>
+const controls=document.querySelectorAll('nav button');
+controls.forEach((button,i)=>button.onclick=()=>{
+ controls.forEach((option,j)=>option.setAttribute('aria-pressed',i===j));
+ document.querySelectorAll('figure').forEach(frame=>{
+  frame.querySelectorAll('img').forEach((img,j)=>img.hidden=i!==j);
+ });
+});
+</script>
+</body>
+</html>
